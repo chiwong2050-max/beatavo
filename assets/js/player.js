@@ -16,8 +16,10 @@ import {
 } from './data.js';
 import { initI18n, t } from './i18n.js';
 import './theme.js';
+import './text-size.js';
 import { initPlaylistUI, playlistButtonMarkup } from './playlist-dialog.js';
 import { enforceKidsMode } from './kids-mode.js';
+import { registerServiceWorker } from './sw-update.js';
 
 const params = new URLSearchParams(location.search);
 const requestedId = params.get('v');
@@ -35,6 +37,7 @@ const embedBtn = document.getElementById('embedBtn');
 const shareStatus = document.getElementById('shareStatus');
 const playlistSlot = document.getElementById('watchPlaylist');
 const helpBtn = document.getElementById('shortcutHelpBtn');
+const reportBtn = document.getElementById('reportBtn');
 const relatedEl = document.getElementById('related');
 const relatedList = document.getElementById('relatedList');
 const sleepSelect = document.getElementById('sleepTimer');
@@ -573,6 +576,201 @@ function isHelpOpen() {
   return !!helpModal && !helpModal.hidden;
 }
 
+/* --------------------------------------------------------- report a problem */
+const REPORT_REASONS = [
+  { id: 'unavailable', label: 'report_reason_unavailable' },
+  { id: 'title', label: 'report_reason_title' },
+  { id: 'unsafe', label: 'report_reason_unsafe' },
+  { id: 'other', label: 'report_reason_other' },
+];
+
+/** Reports under this many ms after opening are treated as bots. */
+const REPORT_MIN_MS = 1200;
+
+let reportModal = null;
+let reportLastFocus = null;
+/** When the panel was opened (ms) — used to reject instant submissions. */
+let reportOpenedAt = 0;
+/** The video being reported, captured when the panel opens. */
+let reportVideo = null;
+/** The reason the visitor picked. */
+let reportReason = '';
+
+function ensureReport() {
+  if (reportModal) return reportModal;
+  reportModal = document.createElement('div');
+  reportModal.className = 'modal';
+  reportModal.id = 'reportProblem';
+  reportModal.hidden = true;
+  document.body.appendChild(reportModal);
+
+  reportModal.addEventListener('click', (e) => {
+    if (e.target.closest('[data-report-close]')) {
+      closeReport();
+      return;
+    }
+    const reason = e.target.closest('[data-reason]');
+    if (reason) {
+      reportReason = reason.dataset.reason;
+      reportModal.querySelectorAll('[data-reason]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn === reason));
+      });
+      setReportStatus('');
+    }
+  });
+
+  reportModal.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitReport();
+  });
+
+  reportModal.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeReport();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusables = reportModal.querySelectorAll(
+      'button, textarea, input, [href], [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  return reportModal;
+}
+
+function setReportStatus(text, state = '') {
+  const el = reportModal?.querySelector('[data-report-status]');
+  if (!el) return;
+  el.textContent = text;
+  if (state) el.dataset.state = state;
+  else el.removeAttribute('data-state');
+}
+
+function renderReport() {
+  const reasons = REPORT_REASONS.map(
+    (r) =>
+      `<button class="report__reason" type="button" data-reason="${r.id}" ` +
+      `aria-pressed="false">${escapeHtml(t(r.label))}</button>`
+  ).join('');
+  reportModal.innerHTML = `
+    <div class="modal__backdrop" data-report-close></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <div class="modal__head">
+        <h2 id="reportTitle">${escapeHtml(t('report_title'))}</h2>
+        <button class="modal__x" type="button" data-report-close
+                aria-label="${escapeHtml(t('close'))}">&times;</button>
+      </div>
+      <p class="report__intro">${escapeHtml(t('report_intro'))}</p>
+      <form class="report__form" novalidate>
+        <div class="report__reasons" role="group" aria-label="${escapeHtml(t('report_title'))}">
+          ${reasons}
+        </div>
+        <label class="report__field">
+          <span class="report__label">${escapeHtml(t('report_note_label'))}</span>
+          <textarea class="report__note" name="note" rows="3" maxlength="500"
+                    placeholder="${escapeHtml(t('report_note_placeholder'))}"></textarea>
+        </label>
+        <p class="report__hint">${escapeHtml(t('report_note_hint'))}</p>
+        <label class="report__hp" aria-hidden="true">
+          <span>Website</span>
+          <input type="text" name="website" tabindex="-1" autocomplete="off">
+        </label>
+        <p class="report__status" role="status" aria-live="polite" data-report-status></p>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" data-report-close>${escapeHtml(t('close'))}</button>
+          <button class="btn btn--primary" type="submit" data-report-send>${escapeHtml(t('report_send'))}</button>
+        </div>
+      </form>
+    </div>`;
+}
+
+/** Lock the panel after a successful send so it can't be sent twice. */
+function lockReport() {
+  reportModal
+    .querySelectorAll('[data-reason], [data-report-send], .report__note')
+    .forEach((el) => (el.disabled = true));
+}
+
+async function submitReport() {
+  const form = reportModal.querySelector('.report__form');
+  const sendBtn = reportModal.querySelector('[data-report-send]');
+  const honeypot = form.querySelector('[name="website"]')?.value || '';
+
+  // Hidden honeypot: if it was filled, thank the visitor but store nothing.
+  if (honeypot) {
+    setReportStatus(t('report_thanks'), 'ok');
+    lockReport();
+    return;
+  }
+
+  if (!reportReason) {
+    setReportStatus(t('report_pick_reason'), 'error');
+    return;
+  }
+
+  const elapsedMs = Date.now() - reportOpenedAt;
+  if (elapsedMs < REPORT_MIN_MS) {
+    setReportStatus(t('report_too_fast'), 'error');
+    return;
+  }
+
+  const payload = {
+    videoId: reportVideo ? reportVideo.id : '',
+    reason: reportReason,
+    note: (form.querySelector('[name="note"]')?.value || '').slice(0, 500),
+    elapsedMs,
+  };
+
+  sendBtn.disabled = true;
+  try {
+    const res = await fetch('/api/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('send failed');
+    setReportStatus(t('report_thanks'), 'ok');
+    lockReport();
+  } catch {
+    setReportStatus(t('report_error'), 'error');
+    sendBtn.disabled = false;
+  }
+}
+
+function openReport() {
+  ensureReport();
+  reportLastFocus = document.activeElement;
+  reportVideo = queue[index] || null;
+  reportReason = '';
+  renderReport();
+  reportOpenedAt = Date.now();
+  reportModal.hidden = false;
+  document.body.classList.add('modal-open');
+  reportModal.querySelector('[data-reason]')?.focus();
+}
+
+function closeReport() {
+  if (!reportModal || reportModal.hidden) return;
+  reportModal.hidden = true;
+  document.body.classList.remove('modal-open');
+  reportLastFocus?.focus?.();
+}
+
+function isReportOpen() {
+  return !!reportModal && !reportModal.hidden;
+}
+
 /* ------------------------------------------------------------------- init */
 function showMessage(heading, body) {
   setMiniVisible(false);
@@ -722,13 +920,14 @@ embedBtn?.addEventListener('click', async () => {
 });
 
 helpBtn?.addEventListener('click', openHelp);
+reportBtn?.addEventListener('click', openReport);
 
 sleepSelect?.addEventListener('change', () => applySleepTimer(sleepSelect.value));
 loopBtn?.addEventListener('click', () => setLoop(!loopVideo));
 
 document.addEventListener('keydown', (e) => {
-  // While the shortcut help is open, Escape (handled there) is the only key.
-  if (isHelpOpen()) return;
+  // While a dialog is open, Escape (handled there) is the only key.
+  if (isHelpOpen() || isReportOpen()) return;
 
   // Don't hijack keys while typing or during a modifier shortcut.
   const el = e.target;
@@ -773,11 +972,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---- Service worker ---- */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('../sw.js').catch(() => {});
-  });
-}
+registerServiceWorker('../sw.js');
 
 initPlaylistUI();
 

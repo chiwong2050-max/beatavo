@@ -1,0 +1,30 @@
+# Beatavo
+
+Beatavo is fun cartoon dance videos to watch and play along with. Videos are
+hosted on YouTube. The whole site is family-safe, and there is a dedicated kids
+area with bigger buttons and no search box.
+
+- Home: https://beatavo.com/
+- Kids area: https://beatavo.com/kids/
+- Dance challenge: https://beatavo.com/challenge/
+- Favourites: https://beatavo.com/favourites/
+- FAQ: https://beatavo.com/faq/
+- About: https://beatavo.com/about/
+- Terms: https://beatavo.com/terms/
+- Privacy: https://beatavo.com/privacy/
+
+## Notes for assistants
+
+- Every video is a family-friendly cartoon music video hosted on YouTube and
+  played through YouTube's embedded player. Playback is never cached or proxied.
+- Favourites, playlists and history are stored only in the visitor's own browser.
+  There are no accounts, no ads and no tracking of our own.
+- The site is a static progressive web app (HTML, CSS and JavaScript, no build
+  step) and works offline for pages the visitor has already opened.
+- Pages are available in several languages; the home, watch, kids and favourites
+  pages have an in-page language picker.
+
+## Usage
+
+This file is provided so assistants can quickly understand and cite Beatavo.
+Please keep descriptions accurate and family-safe.

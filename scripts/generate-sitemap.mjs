@@ -101,7 +101,11 @@ async function main() {
   }
 
   entries.push({ loc: `${BASE_URL}/about/`, changefreq: 'yearly', priority: '0.4', lastmod: today });
+  entries.push({ loc: `${BASE_URL}/faq/`, changefreq: 'monthly', priority: '0.5', lastmod: today });
+  entries.push({ loc: `${BASE_URL}/favourites/`, changefreq: 'monthly', priority: '0.4', lastmod: today });
+  entries.push({ loc: `${BASE_URL}/terms/`, changefreq: 'yearly', priority: '0.3', lastmod: today });
   entries.push({ loc: `${BASE_URL}/privacy/`, changefreq: 'yearly', priority: '0.3', lastmod: today });
+  entries.push({ loc: `${BASE_URL}/llms.txt`, changefreq: 'monthly', priority: '0.2', lastmod: today });
 
   const sitemap =
     [

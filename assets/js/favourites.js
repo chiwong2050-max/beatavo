@@ -13,8 +13,10 @@ import {
 } from './data.js';
 import { initI18n, t } from './i18n.js';
 import './theme.js';
+import './text-size.js';
 import { initPlaylistUI, playlistButtonMarkup } from './playlist-dialog.js';
 import './install-prompt.js';
+import { registerServiceWorker } from './sw-update.js';
 
 const grid = document.getElementById('favGrid');
 const countEl = document.getElementById('favCount');
@@ -161,11 +163,7 @@ playAllBtn?.addEventListener('click', () => {
 });
 
 /* ---- Service worker ---- */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('../sw.js').catch(() => {});
-  });
-}
+registerServiceWorker('../sw.js');
 
 initPlaylistUI();
 init();

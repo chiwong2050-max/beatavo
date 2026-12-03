@@ -121,6 +121,106 @@ export function formatDate(iso) {
   });
 }
 
+/* --------------------------------------------------------------------------
+   Search — title matches first, then a forgiving pass that tolerates a
+   single-letter typo in a title word or a tag. It only ever returns videos
+   that are actually in the catalogue.
+   -------------------------------------------------------------------------- */
+
+/** Levenshtein distance, giving up early once it exceeds `max`. */
+function editDistanceAtMost(a, b, max) {
+  if (a === b) return 0;
+  const al = a.length;
+  const bl = b.length;
+  if (Math.abs(al - bl) > max) return max + 1;
+
+  let prev = new Array(bl + 1);
+  for (let j = 0; j <= bl; j += 1) prev[j] = j;
+
+  for (let i = 1; i <= al; i += 1) {
+    const curr = [i];
+    let rowMin = i;
+    for (let j = 1; j <= bl; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      if (curr[j] < rowMin) rowMin = curr[j];
+    }
+    if (rowMin > max) return max + 1;
+    prev = curr;
+  }
+  return prev[bl];
+}
+
+/** Words in a title, lower-cased ("Funky Penguin Shuffle" → funky/penguin/shuffle). */
+function titleWords(video) {
+  return String(video.title || '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/i)
+    .filter(Boolean);
+}
+
+/**
+ * Find the videos matching a search box query.
+ * @returns {{ list: object[], correction: string }} the matching videos and,
+ *   when a typo was corrected, the suggested query (otherwise '').
+ */
+export function searchVideos(videos, query, { maxDistance = 1 } = {}) {
+  const list = Array.isArray(videos) ? videos : [];
+  const raw = String(query || '').trim();
+  if (!raw) return { list, correction: '' };
+
+  const q = raw.toLowerCase();
+
+  // Exact title matches always win — and never show a "did you mean" line.
+  const exact = list.filter((v) => String(v.title).toLowerCase().includes(q));
+  if (exact.length > 0) return { list: exact, correction: '' };
+
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const matches = [];
+  let correction = '';
+
+  for (const video of list) {
+    const tags = (video.tags || []).map((x) => String(x).toLowerCase());
+    const candidates = Array.from(new Set([...titleWords(video), ...tags]));
+    const corrected = [];
+    let matchedAll = true;
+
+    for (const token of tokens) {
+      // A plain substring hit in the title or a tag needs no correction.
+      if (String(video.title).toLowerCase().includes(token) || tags.some((tag) => tag.includes(token))) {
+        corrected.push(token);
+        continue;
+      }
+
+      let best = '';
+      let bestDist = Infinity;
+      for (const candidate of candidates) {
+        const dist = editDistanceAtMost(token, candidate, maxDistance);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = candidate;
+        }
+      }
+
+      // Short tokens must match exactly; longer ones may carry one typo.
+      const tolerance = token.length >= 4 ? maxDistance : 0;
+      if (best && bestDist <= tolerance) {
+        corrected.push(best);
+      } else {
+        matchedAll = false;
+        break;
+      }
+    }
+
+    if (matchedAll) {
+      matches.push(video);
+      if (!correction && corrected.join(' ') !== q) correction = corrected.join(' ');
+    }
+  }
+
+  return { list: matches, correction };
+}
+
 /**
  * Deterministically pick one video per calendar day (UTC) so that everyone
  * sees the same "Dance of the day". No storage, no randomness.

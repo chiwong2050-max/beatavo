@@ -15,13 +15,16 @@ import {
   formatTag,
   tagHref,
   getRecentlyPlayed,
+  searchVideos,
   FAVOURITES_EVENT,
 } from './data.js';
 import { initI18n, t } from './i18n.js';
 import './theme.js';
+import './text-size.js';
 import { initPlaylistUI, playlistButtonMarkup } from './playlist-dialog.js';
 import { enforceKidsMode, setKidsMode } from './kids-mode.js';
 import './install-prompt.js';
+import { registerServiceWorker } from './sw-update.js';
 
 const grid = document.getElementById('videoGrid');
 const sectionHeadTitle = document.getElementById('sectionTitle');
@@ -30,6 +33,7 @@ const tabs = Array.from(document.querySelectorAll('.tab'));
 const playAllBtn = document.getElementById('playAll');
 const shuffleBtn = document.getElementById('shufflePlay');
 const searchInput = document.getElementById('search');
+const searchNote = document.getElementById('searchNote');
 const dotdSection = document.getElementById('danceOfTheDay');
 const dotdLink = document.getElementById('dotdLink');
 const dotdThumb = document.getElementById('dotdThumb');
@@ -55,6 +59,8 @@ let activeSection = 'main';
 let query = '';
 let favourites = new Set(getFavourites());
 let i18nReady = false;
+/** Set when a typo search corrected the query, for the "Showing results for" line. */
+let lastCorrection = '';
 
 const PLAY_ICON =
   '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#fff" d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l10.8-6.86a1.06 1.06 0 0 0 0-1.8L9.56 4.24A1.06 1.06 0 0 0 8 5.14Z"/></svg>';
@@ -70,14 +76,26 @@ function escapeHtml(str) {
 
 /** The videos to show for the current view, after applying the title search. */
 function currentList() {
-  let list =
+  const base =
     activeSection === 'favourites'
       ? videos.filter((v) => favourites.has(v.id))
       : videos.filter((v) => v.section === activeSection);
 
-  const q = query.trim().toLowerCase();
-  if (q) list = list.filter((v) => v.title.toLowerCase().includes(q));
+  const { list, correction } = searchVideos(base, query);
+  lastCorrection = list.length > 0 ? correction : '';
   return list;
+}
+
+/** A short "Showing results for …" line when the search corrected a typo. */
+function renderSearchNote() {
+  if (!searchNote) return;
+  if (query.trim() && lastCorrection) {
+    searchNote.textContent = t('search_corrected', { term: lastCorrection });
+    searchNote.hidden = false;
+  } else {
+    searchNote.textContent = '';
+    searchNote.hidden = true;
+  }
 }
 
 function cardMarkup(video) {
@@ -114,6 +132,7 @@ function render() {
   const view = VIEWS[activeSection] || VIEWS.main;
   const viewLabel = t(view.label);
 
+  renderSearchNote();
   sectionHeadTitle.textContent = viewLabel;
   sectionCount.textContent =
     list.length === 1 ? t('count_one') : t('count_many', { n: list.length });
@@ -366,13 +385,7 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ---- Service worker ---- */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      /* offline support is a progressive enhancement */
-    });
-  });
-}
+registerServiceWorker('./sw.js');
 
 // Kids mode locks the app to /kids/; unlocking happens on the kids page.
 kidsModeBtn?.addEventListener('click', () => {

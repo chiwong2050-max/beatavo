@@ -17,3 +17,6 @@ desktop.ini
 # Local environment
 .env
 .env.*
+
+# Report submissions — kept on the server for review, never committed
+reports/

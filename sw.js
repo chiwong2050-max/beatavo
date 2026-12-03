@@ -1,7 +1,12 @@
 /* Beatavo service worker — caches the app shell only.
-   Videos live on YouTube and are never cached or intercepted. */
+   Videos live on YouTube and are never cached or intercepted.
 
-const VERSION = 'v11';
+   HTML, the app's own JS/CSS and JSON are fetched network-first (their file
+   names are not content-hashed, so a stale cache could survive a deploy).
+   Images and icons stay cache-first. A new worker calls skipWaiting() and
+   clients.claim(); the page then reloads itself once — see assets/js/sw-update.js. */
+
+const VERSION = 'v12';
 const SHELL_CACHE = `beatavo-shell-${VERSION}`;
 
 const APP_SHELL = [
@@ -23,6 +28,10 @@ const APP_SHELL = [
   './about/index.html',
   './favourites/',
   './favourites/index.html',
+  './faq/',
+  './faq/index.html',
+  './terms/',
+  './terms/index.html',
   './offline.html',
   './404.html',
   './assets/css/styles.css',
@@ -38,6 +47,8 @@ const APP_SHELL = [
   './assets/js/embed.js',
   './assets/js/i18n.js',
   './assets/js/theme.js',
+  './assets/js/text-size.js',
+  './assets/js/sw-update.js',
   './assets/js/favourites.js',
   './assets/js/offline.js',
   './assets/js/404.js',
@@ -51,6 +62,7 @@ const APP_SHELL = [
   './i18n/ar.json',
   './i18n/id.json',
   './manifest.json',
+  './llms.txt',
   './favicon.ico',
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
@@ -93,8 +105,11 @@ self.addEventListener('fetch', (event) => {
     req.mode === 'navigate' ||
     (req.headers.get('accept') || '').includes('text/html');
   const isData = url.pathname.endsWith('/data/videos.json');
+  // The app's own JS/CSS/JSON are not content-hashed, so they are checked with
+  // the network first. Images and icons can safely stay cache-first.
+  const isAppCode = /\.(?:js|mjs|css|json)$/.test(url.pathname);
 
-  if (isNavigation || isData) {
+  if (isNavigation || isData || isAppCode) {
     event.respondWith(networkFirst(req));
     return;
   }

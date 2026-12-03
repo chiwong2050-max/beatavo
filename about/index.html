@@ -50,6 +50,9 @@
       <h2>How the videos work</h2>
       <p>Videos are hosted on YouTube and play through its embedded player using the privacy-enhanced <code>youtube-nocookie.com</code> domain. The player only loads after you tap play, so browsing stays light and fast.</p>
 
+      <h2>Use at your own risk</h2>
+      <p>Beatavo is a free, family-safe place to enjoy videos, offered as-is with no promises. Videos are hosted on YouTube and can change or be unavailable at any time. By using the site you accept that you do so at your own risk — the short version is on our <a href="../terms/">Terms page</a>.</p>
+
       <h2>How to reach us</h2>
       <p>Beatavo is supported by people who enjoy it. If you'd like to say thanks, you can <a href="https://buymeacoffee.com/aussieloo?ref=beatavo" target="_blank" rel="noopener noreferrer">buy me a coffee</a> — it's completely optional and always will be.</p>
     </div>
@@ -71,12 +74,10 @@
   </footer>
 
   <script type="module" src="../assets/js/theme.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('../sw.js').catch(() => {});
-      });
-    }
+  <script type="module" src="../assets/js/text-size.js"></script>
+  <script type="module">
+    import { registerServiceWorker } from '../assets/js/sw-update.js';
+    registerServiceWorker('../sw.js');
   </script>
 </body>
 </html>

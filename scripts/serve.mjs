@@ -9,9 +9,32 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handleReport } from './report-store.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const port = Number(process.env.PORT) || 4173;
+
+/** Read a small JSON body (reports are tiny). Resolves null when unusable. */
+function readJsonBody(req, limit = 16 * 1024) {
+  return new Promise((resolve) => {
+    let data = '';
+    let tooBig = false;
+    req.on('data', (chunk) => {
+      if (tooBig) return;
+      data += chunk;
+      if (data.length > limit) tooBig = true;
+    });
+    req.on('end', () => {
+      if (tooBig) return resolve(null);
+      try {
+        resolve(JSON.parse(data || '{}'));
+      } catch {
+        resolve(null);
+      }
+    });
+    req.on('error', () => resolve(null));
+  });
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -33,6 +56,21 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = decodeURIComponent(url.pathname);
+
+    // "Report a problem" — a tiny endpoint so the watch page has somewhere to
+    // send a report. Nothing is actioned automatically; reports are stored for
+    // review. No secret is needed or kept in the front end.
+    if (req.method === 'POST' && pathname === '/api/report') {
+      const payload = await readJsonBody(req);
+      const ip = req.socket.remoteAddress || '';
+      const { status, body } = await handleReport(payload, { ip });
+      res.writeHead(status, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(JSON.stringify(body));
+      return;
+    }
 
     let filePath = normalize(join(root, pathname));
     if (filePath !== root && !filePath.startsWith(root + sep)) {

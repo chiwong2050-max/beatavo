@@ -79,12 +79,9 @@
   </footer>
 
   <script type="module" src="../assets/js/theme.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('../sw.js').catch(() => {});
-      });
-    }
+  <script type="module">
+    import { registerServiceWorker } from '../assets/js/sw-update.js';
+    registerServiceWorker('../sw.js');
   </script>
 </body>
 </html>

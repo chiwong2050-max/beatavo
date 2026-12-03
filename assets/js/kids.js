@@ -7,9 +7,11 @@
 import { loadVideos, thumbnailUrl } from './data.js';
 import { initI18n, t } from './i18n.js';
 import './theme.js';
+import './text-size.js';
 import { initPlaylistUI, playlistButtonMarkup } from './playlist-dialog.js';
 import { isKidsMode, setKidsMode, openGrownUpGate } from './kids-mode.js';
 import './install-prompt.js';
+import { registerServiceWorker } from './sw-update.js';
 
 const grid = document.getElementById('kidsGrid');
 const countEl = document.getElementById('kidsCount');
@@ -105,13 +107,7 @@ shuffleBtn.addEventListener('click', () => {
 });
 
 /* ---- Service worker ---- */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('../sw.js').catch(() => {
-      /* offline support is a progressive enhancement */
-    });
-  });
-}
+registerServiceWorker('../sw.js');
 
 /* ---- Kids mode exit (grown-ups only) ---- */
 kidsModeBtn?.addEventListener('click', () => {

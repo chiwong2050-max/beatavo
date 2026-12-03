@@ -14,6 +14,7 @@ import {
 } from './data.js';
 import { initI18n, t } from './i18n.js';
 import './theme.js';
+import { registerServiceWorker } from './sw-update.js';
 import { initPlaylistUI } from './playlist-dialog.js';
 import { enforceKidsMode } from './kids-mode.js';
 import './install-prompt.js';
@@ -154,13 +155,7 @@ async function init() {
 }
 
 /* ---- Service worker ---- */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('../sw.js').catch(() => {
-      /* offline support is a progressive enhancement */
-    });
-  });
-}
+registerServiceWorker('../sw.js');
 
 initPlaylistUI();
 
