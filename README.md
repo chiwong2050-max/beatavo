@@ -310,6 +310,44 @@ and add its entry to `LOCALES` in `assets/js/i18n.js`.
   **`VideoObject`** JSON-LD (name, description, thumbnail, upload date, embed URL) for
   rich search results.
 
+### Per-video pages, tag pages and cache-safe asset links
+
+`scripts/build-pages.mjs` gives every video its own real, crawlable page so it can rank
+for its own name, instead of the JavaScript-drawn grid that search engines cannot read.
+
+It reads the site's `data/videos.json` and writes, from the real fields only
+(`id`, `title`, `section`, `published`) plus the video's tags:
+
+- one page per video at `/v/<id>/` with a unique `<title>`, meta description, canonical,
+  Open Graph / Twitter tags, a click-to-play YouTube facade, related videos and
+  **`VideoObject`** + **`BreadcrumbList`** JSON-LD;
+- tag pages at `/tag/<tag>/` (and `/kids/tag/<tag>/` for the kids area) for any tag with
+  **3 or more** videos — smaller tags still get a page but are `noindex,follow` and stay
+  out of the sitemap;
+- a plain HTML list of the newest videos injected between the `<!-- build:videos -->`
+  markers in `index.html` and `kids/index.html`, so crawlers and no-JS visitors see
+  videos before the JavaScript grid loads;
+- an updated `sitemap.xml` (existing entries kept, new pages and indexable tag pages
+  added) and a `Videos:` line in `llms.txt`;
+- a cache-safe `?v=<short hash>` query on every local JS/CSS link, and a service-worker
+  cache name that only changes when the shell files change — so a changed file gets a
+  new URL while favourites, playlists and settings are never wiped.
+
+**Publishing:** run `node scripts/build-pages.mjs --site <folder>` after `videos.json`
+is updated, where `<folder>` is the web folder that holds `index.html`,
+`data/videos.json` and `assets/`. The server owner can add that one line to the deploy
+step. For local testing there is `npm run build:pages`, which runs it against `./` with
+the committed sample catalogue.
+
+The script is **idempotent** (safe to run again and again), touches only what it
+generates or the marked block / sitemap / `llms.txt` / `sw.js`, **never writes
+`videos.json`**, and does nothing (exit 0) when `data/videos.json` is missing or empty.
+Its output is **built on the server and never committed** (`/v/`, `/tag/*/` and
+`/kids/tag/` are in `.gitignore`). Override the origin with
+`SITE_URL=https://example.com node scripts/build-pages.mjs --site <folder>`.
+
+Run the tests with `npm test` (i18n + content checks) or `npm run test:pages` (the
+build script's own `node --test` suite, using a six-video sample).
 
 ---
 

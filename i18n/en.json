@@ -155,5 +155,12 @@
   "report_thanks": "Thank you! We'll check this video.",
   "report_error": "Sorry, that couldn't be sent. Please try again later.",
   "footer_risk": "Use at your own risk — see the Terms.",
-  "footer_terms": "Terms"
+  "footer_terms": "Terms",
+  "breadcrumb_home": "Home",
+  "video_kids_badge": "Made for kids",
+  "video_published": "Published",
+  "video_section": "Section",
+  "video_play_all_here": "Play all from here",
+  "video_fav_save": "Save to Favourites",
+  "video_fav_saved": "Saved to Favourites"
 }

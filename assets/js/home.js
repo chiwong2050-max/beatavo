@@ -192,6 +192,10 @@ function setSection(section, { focusTab = false } = {}) {
 }
 
 function showSkeleton() {
+  // The build script pre-renders real cards between <!-- build:videos --> so
+  // crawlers and no-JS visitors see videos. Keep those visible rather than
+  // flashing a skeleton over them.
+  if (grid.querySelector('.card')) return;
   grid.setAttribute('aria-busy', 'true');
   grid.innerHTML = '<div class="skeleton-grid" style="grid-column: 1 / -1;"></div>';
   const wrap = grid.firstElementChild;

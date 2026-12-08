@@ -155,5 +155,12 @@
   "report_thanks": "شكرًا! سنتحقق من هذا الفيديو.",
   "report_error": "عذرًا، لم نتمكن من الإرسال. حاول لاحقًا.",
   "footer_risk": "استخدمه على مسؤوليتك — راجع الشروط.",
-  "footer_terms": "الشروط"
+  "footer_terms": "الشروط",
+  "breadcrumb_home": "الرئيسية",
+  "video_kids_badge": "مصمم للأطفال",
+  "video_published": "نُشر",
+  "video_section": "القسم",
+  "video_play_all_here": "شغّل الكل من هنا",
+  "video_fav_save": "حفظ في المفضلة",
+  "video_fav_saved": "تم الحفظ في المفضلة"
 }

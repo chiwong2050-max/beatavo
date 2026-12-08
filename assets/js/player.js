@@ -848,6 +848,9 @@ async function init() {
   } else {
     showFacade(current);
   }
+
+  // A per-video page's "Report a problem" button links here with ?report=1.
+  if (params.get('report') === '1') openReport();
 }
 
 /* ---------------------------------------------------------------- handlers */

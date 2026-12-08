@@ -20,3 +20,8 @@ desktop.ini
 
 # Report submissions — kept on the server for review, never committed
 reports/
+
+# Generated pages — built on the server from data/videos.json, never committed
+/v/
+/tag/*/
+/kids/tag/

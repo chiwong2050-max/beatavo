@@ -155,5 +155,12 @@
   "report_thanks": "¡Gracias! Revisaremos este vídeo.",
   "report_error": "Lo sentimos, no se pudo enviar. Inténtalo de nuevo más tarde.",
   "footer_risk": "Úsalo bajo tu propio riesgo — consulta los Términos.",
-  "footer_terms": "Términos"
+  "footer_terms": "Términos",
+  "breadcrumb_home": "Inicio",
+  "video_kids_badge": "Hecho para niños",
+  "video_published": "Publicado",
+  "video_section": "Sección",
+  "video_play_all_here": "Reproducir todo desde aquí",
+  "video_fav_save": "Guardar en Favoritos",
+  "video_fav_saved": "Guardado en Favoritos"
 }

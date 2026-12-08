@@ -155,5 +155,12 @@
   "report_thanks": "Terima kasih! Kami akan memeriksa video ini.",
   "report_error": "Maaf, laporan tidak terkirim. Coba lagi nanti.",
   "footer_risk": "Gunakan dengan risiko Anda sendiri — lihat Ketentuan.",
-  "footer_terms": "Ketentuan"
+  "footer_terms": "Ketentuan",
+  "breadcrumb_home": "Beranda",
+  "video_kids_badge": "Dibuat untuk anak",
+  "video_published": "Diterbitkan",
+  "video_section": "Bagian",
+  "video_play_all_here": "Putar semua dari sini",
+  "video_fav_save": "Simpan ke Favorit",
+  "video_fav_saved": "Tersimpan di Favorit"
 }

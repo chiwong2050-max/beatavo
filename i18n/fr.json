@@ -155,5 +155,12 @@
   "report_thanks": "Merci ! Nous vérifierons cette vidéo.",
   "report_error": "Désolé, l'envoi a échoué. Réessayez plus tard.",
   "footer_risk": "À utiliser à vos propres risques — voir les Conditions.",
-  "footer_terms": "Conditions"
+  "footer_terms": "Conditions",
+  "breadcrumb_home": "Accueil",
+  "video_kids_badge": "Conçu pour les enfants",
+  "video_published": "Publié",
+  "video_section": "Section",
+  "video_play_all_here": "Tout lire à partir d'ici",
+  "video_fav_save": "Ajouter aux favoris",
+  "video_fav_saved": "Ajouté aux favoris"
 }

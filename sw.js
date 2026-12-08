@@ -7,7 +7,10 @@
    clients.claim(); the page then reloads itself once — see assets/js/sw-update.js. */
 
 const VERSION = 'v12';
-const SHELL_CACHE = `beatavo-shell-${VERSION}`;
+/* Bumped by scripts/build-pages.mjs whenever the shell files change, so a
+   deploy installs a fresh worker and returning visitors get the new code. */
+const SHELL_HASH = 'dev';
+const SHELL_CACHE = `beatavo-shell-${VERSION}-${SHELL_HASH}`;
 
 const APP_SHELL = [
   './',
@@ -40,6 +43,7 @@ const APP_SHELL = [
   './assets/js/player.js',
   './assets/js/kids.js',
   './assets/js/tag.js',
+  './assets/js/video-page.js',
   './assets/js/challenge.js',
   './assets/js/playlists.js',
   './assets/js/playlist-dialog.js',
@@ -124,7 +128,9 @@ async function networkFirst(request) {
     if (fresh && fresh.ok) cache.put(request, fresh.clone());
     return fresh;
   } catch (err) {
-    const cached = await cache.match(request);
+    // ignoreSearch so a link like styles.css?v=<hash> still matches the
+    // precached styles.css.
+    const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
     // Offline fallback for navigations — a friendly page, not the home page.
     return (await cache.match('./offline.html')) || Response.error();
@@ -133,7 +139,7 @@ async function networkFirst(request) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
   const fresh = await fetch(request);
   if (fresh && fresh.ok) cache.put(request, fresh.clone());

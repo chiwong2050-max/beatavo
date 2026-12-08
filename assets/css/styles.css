@@ -2423,6 +2423,100 @@ html[data-text-size="xl"] {
 }
 
 /* --------------------------------------------------------------------------
+   Per-video pages (/v/<id>/) and tag pages (/tag/<tag>/, /kids/tag/<tag>/)
+   -------------------------------------------------------------------------- */
+.breadcrumb {
+  margin: var(--space-4) 0;
+  font-size: 0.9rem;
+}
+
+.breadcrumb__list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.breadcrumb__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.breadcrumb__list li + li::before {
+  content: '›';
+  color: var(--color-text-muted);
+}
+
+.breadcrumb__list li[aria-current="page"] {
+  color: var(--color-text-muted);
+  max-width: 60vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.video-page {
+  margin-bottom: var(--space-6);
+}
+
+.video-page__title {
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.video-page__notice {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.video-page__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.video-page__tags {
+  margin-bottom: var(--space-4);
+}
+
+.video-page__actions {
+  margin-bottom: var(--space-5);
+}
+
+.video-page__related {
+  margin-top: var(--space-5);
+}
+
+.tag-page {
+  margin-bottom: var(--space-6);
+}
+
+.tag-page__title {
+  font-size: clamp(1.35rem, 5vw, 2rem);
+}
+
+.tag-page__intro {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
    Motion preferences
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {

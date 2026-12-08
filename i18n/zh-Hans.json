@@ -155,5 +155,12 @@
   "report_thanks": "谢谢！我们会检查这个视频。",
   "report_error": "抱歉，发送失败。请稍后再试。",
   "footer_risk": "请自行承担使用风险——见条款。",
-  "footer_terms": "条款"
+  "footer_terms": "条款",
+  "breadcrumb_home": "首页",
+  "video_kids_badge": "为儿童打造",
+  "video_published": "发布于",
+  "video_section": "分类",
+  "video_play_all_here": "从这里播放全部",
+  "video_fav_save": "保存到收藏",
+  "video_fav_saved": "已保存到收藏"
 }

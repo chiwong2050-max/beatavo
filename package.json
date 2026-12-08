@@ -8,6 +8,8 @@
     "start": "node scripts/serve.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "test": "node scripts/test.mjs"
+    "build:pages": "node scripts/build-pages.mjs --site .",
+    "test": "node scripts/test.mjs && node --test scripts/test-pages.mjs",
+    "test:pages": "node --test scripts/test-pages.mjs"
   }
 }

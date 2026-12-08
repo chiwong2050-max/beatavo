@@ -12,6 +12,7 @@ area with bigger buttons and no search box.
 - About: https://beatavo.com/about/
 - Terms: https://beatavo.com/terms/
 - Privacy: https://beatavo.com/privacy/
+- Videos: https://beatavo.com/sitemap.xml
 
 ## Notes for assistants
 
