@@ -168,19 +168,71 @@ function stripSuffix(title) {
   return cleaned || String(title).trim();
 }
 
-/** Unique, honest page title: "{title} | Beatavo", under 62 characters. */
-function pageTitle(video) {
+/**
+ * The <title> and meta description for a video page, built only from the
+ * video's own data. Titles stay under 62 characters and are unique across the
+ * whole catalogue: when two videos would otherwise match (identical titles, or
+ * clipping to the length limit makes them identical) the publish year — real
+ * data — is added to tell them apart, and the description follows the same
+ * words so it stays unique too.
+ */
+function pageMeta(video, usedTitles = new Set()) {
+  const which = video.section === 'kids' ? 'Kids' : 'Main';
   const base = stripSuffix(video.title);
   const room = MAX_TITLE - TITLE_SUFFIX.length;
-  const clipped =
-    base.length > room ? `${base.slice(0, room - 1).trimEnd()}…` : base;
-  return `${clipped}${TITLE_SUFFIX}`;
+  const fit = (text, tag = '') => {
+    const roomForBase = room - tag.length;
+    const clipped =
+      text.length > roomForBase
+        ? `${text.slice(0, Math.max(0, roomForBase - 1)).trimEnd()}…`
+        : text;
+    return `${clipped}${tag}`;
+  };
+
+  let display = base;
+  let stem = fit(base);
+  if (usedTitles.has(`${stem}${TITLE_SUFFIX}`)) {
+    const year = String(video.published || '').slice(0, 4);
+    for (let n = 1; ; n += 1) {
+      const tag = year ? ` (${year}${n > 1 ? ` ${n}` : ''})` : ` (${n + 1})`;
+      const candidate = fit(base, tag);
+      if (!usedTitles.has(`${candidate}${TITLE_SUFFIX}`)) {
+        stem = candidate;
+        display = `${base}${tag}`;
+        break;
+      }
+    }
+  }
+  const title = `${stem}${TITLE_SUFFIX}`;
+  usedTitles.add(title);
+  const description = `Watch ${display}, a ${which} Beatavo dance cartoon. Play along, save it to Favourites or play all.`;
+  return { title, description };
 }
 
-/** One honest sentence, the same in the meta description and the JSON-LD. */
+/** Register a page title, disambiguating on the rare clash so none repeat. */
+function uniqueTitle(title, usedTitles) {
+  if (!usedTitles.has(title)) {
+    usedTitles.add(title);
+    return title;
+  }
+  const stem = title.endsWith(TITLE_SUFFIX) ? title.slice(0, -TITLE_SUFFIX.length) : title;
+  for (let n = 2; ; n += 1) {
+    const candidate = `${stem} (${n})${TITLE_SUFFIX}`;
+    if (!usedTitles.has(candidate)) {
+      usedTitles.add(candidate);
+      return candidate;
+    }
+  }
+}
+
+/** Title only (single-video helper kept for the tests). */
+function pageTitle(video) {
+  return pageMeta(video).title;
+}
+
+/** Description only (single-video helper kept for the tests). */
 function videoDescription(video) {
-  const which = video.section === 'kids' ? 'Kids' : 'Main';
-  return `Watch ${video.title}, a ${which} Beatavo dance cartoon. Play along, save it to Favourites or play all.`;
+  return pageMeta(video).description;
 }
 
 /* ------------------------------------------------------------------- routes */
@@ -391,12 +443,11 @@ ${rows}
     </section>`;
 }
 
-function renderVideoPage(video, videos, tags, { cssHref, jsHref }) {
+function renderVideoPage(video, videos, tags, { cssHref, jsHref, usedTitles = new Set() }) {
   const kids = video.section === 'kids';
   const prefix = relPrefix(2);
   const canonical = `${BASE_URL}/v/${encodeURIComponent(video.id)}/`;
-  const description = videoDescription(video);
-  const title = pageTitle(video);
+  const { title, description } = pageMeta(video, usedTitles);
   const image = thumbUrl(video.id, 'hqdefault');
   const published = video.published ? video.published.slice(0, 10) : '';
 
@@ -496,15 +547,17 @@ ${relatedList(prefix, video, videos)}    </div>
   });
 }
 
-function renderTagPage(page, { cssHref, jsHref }) {
+function renderTagPage(page, { cssHref, jsHref, usedTitles = new Set() }) {
   const kids = page.section === 'kids';
   const prefix = relPrefix(page.depth);
   const label = formatTag(page.tag);
   const canonical = `${BASE_URL}${page.urlPath}`;
-  const title = `${label} dance videos${TITLE_SUFFIX}`;
+  // The Kids area has its own tags, so the same tag name can appear in both
+  // sections — the section keeps the two page titles from colliding.
+  const title = uniqueTitle(`${label} dance videos${kids ? ' for kids' : ''}${TITLE_SUFFIX}`, usedTitles);
   const description = `Watch ${page.count} ${label} dance ${
     page.count === 1 ? 'video' : 'videos'
-  } on Beatavo — fun cartoon music videos to play along with.`;
+  } on Beatavo${kids ? ' Kids' : ''} — fun cartoon music videos to play along with.`;
   const image = page.videos[0] ? thumbUrl(page.videos[0].id, 'hqdefault') : `${BASE_URL}/assets/images/og.png`;
 
   const cards = page.videos
@@ -624,6 +677,24 @@ async function walkHtml(dir, base = dir) {
   return found;
 }
 
+/** Map an HTML file to its site URL path ("favourites/index.html" -> "/favourites/"). */
+function fileToPath(root, file) {
+  const rel = file.slice(root.length + 1).replace(/\\/g, '/');
+  if (rel === 'index.html') return '/';
+  if (rel.endsWith('/index.html')) return `/${rel.slice(0, -'index.html'.length)}`;
+  return `/${rel}`;
+}
+
+/** URL paths of every page that carries a noindex robots meta. */
+async function noindexPaths(root) {
+  const paths = new Set();
+  for (const file of await walkHtml(root)) {
+    const html = await readFile(file, 'utf8');
+    if (/<meta\s+name="robots"[^>]*\bnoindex\b/i.test(html)) paths.add(fileToPath(root, file));
+  }
+  return paths;
+}
+
 /* ------------------------------------------------------------------ sitemap */
 
 function urlEntry({ loc, lastmod, changefreq, priority }) {
@@ -635,13 +706,14 @@ function urlEntry({ loc, lastmod, changefreq, priority }) {
   return lines.join('\n');
 }
 
+/* Static entries for a site that has no sitemap yet. These pages are all
+   indexable, so they are safe to list; noindex pages are filtered out below. */
 const STATIC_ENTRIES = [
   { loc: '/', changefreq: 'daily', priority: '1.0' },
   { loc: '/kids/', changefreq: 'weekly', priority: '0.8' },
   { loc: '/challenge/', changefreq: 'weekly', priority: '0.6' },
   { loc: '/about/', changefreq: 'yearly', priority: '0.4' },
   { loc: '/faq/', changefreq: 'monthly', priority: '0.5' },
-  { loc: '/favourites/', changefreq: 'monthly', priority: '0.4' },
   { loc: '/terms/', changefreq: 'yearly', priority: '0.3' },
   { loc: '/privacy/', changefreq: 'yearly', priority: '0.3' },
   { loc: '/llms.txt', changefreq: 'monthly', priority: '0.2' },
@@ -667,14 +739,24 @@ function normaliseUrlBlock(block) {
   });
 }
 
-async function buildSitemap(siteDir, videos, tagPages) {
+async function buildSitemap(siteDir, videos, tagPages, noindex = new Set()) {
   const file = join(siteDir, 'sitemap.xml');
+  const pathOf = (loc) => (loc.startsWith(BASE_URL) ? loc.slice(BASE_URL.length) || '/' : loc);
   let blocks = [];
   if (existsSync(file)) {
     const existing = await readFile(file, 'utf8');
-    blocks = [...existing.matchAll(/<url>[\s\S]*?<\/url>/g)].map((m) => normaliseUrlBlock(m[0]));
+    blocks = [...existing.matchAll(/<url>[\s\S]*?<\/url>/g)]
+      .map((m) => normaliseUrlBlock(m[0]))
+      // A page that is noindex must never sit in the sitemap, so drop any
+      // existing entry whose page carries a noindex robots meta.
+      .filter((block) => {
+        const loc = (block.match(/<loc>([^<]*)<\/loc>/) || [])[1] || '';
+        return !noindex.has(pathOf(loc));
+      });
   } else {
-    blocks = STATIC_ENTRIES.map((e) => urlEntry({ ...e, loc: `${BASE_URL}${e.loc}` }));
+    blocks = STATIC_ENTRIES.filter((e) => !noindex.has(e.loc)).map((e) =>
+      urlEntry({ ...e, loc: `${BASE_URL}${e.loc}` })
+    );
   }
 
   const known = new Set(
@@ -803,6 +885,8 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
 
   const tags = allTags(videos);
   const tagPages = tagPagesFor(videos);
+  // Every generated page registers its <title> here so none can repeat.
+  const usedTitles = new Set();
 
   let videoPages = 0;
   for (const video of videos) {
@@ -811,6 +895,7 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
     const html = renderVideoPage(video, videos, tags, {
       cssHref: assetHref('../'.repeat(2), 'assets/css/styles.css', version('assets/css/styles.css')),
       jsHref: assetHref('../'.repeat(2), 'assets/js/video-page.js', version('assets/js/video-page.js')),
+      usedTitles,
     });
     await writeFile(join(dir, 'index.html'), html, 'utf8');
     videoPages += 1;
@@ -824,6 +909,7 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
     const html = renderTagPage(page, {
       cssHref: assetHref(prefix, 'assets/css/styles.css', version('assets/css/styles.css')),
       jsHref: assetHref(prefix, 'assets/js/video-page.js', version('assets/js/video-page.js')),
+      usedTitles,
     });
     await writeFile(join(dir, 'index.html'), html, 'utf8');
     tagCount += 1;
@@ -871,7 +957,8 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
     }
   }
 
-  const addedSitemap = await buildSitemap(root, videos, tagPages);
+  const noindex = await noindexPaths(root);
+  const addedSitemap = await buildSitemap(root, videos, tagPages, noindex);
   const llmsUpdated = await buildLlms(root);
   const swUpdated = await bumpServiceWorker(root);
 

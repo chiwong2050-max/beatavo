@@ -22,6 +22,16 @@ const MIN_TAG_VIDEOS = 3;
 const PLACEHOLDER_ID = /^sample/i;
 const PLACEHOLDER_TITLE = /\[sample/i;
 
+/* Pages that carry a noindex robots meta — never list these in the sitemap. */
+const NOINDEX_PATHS = new Set([
+  '/favourites/',
+  '/favorites/',
+  '/playlists/',
+  '/embed/',
+  '/offline.html',
+  '/404.html',
+]);
+
 function xmlEscape(str) {
   return String(str).replace(
     /[<>&'"]/g,
@@ -102,16 +112,19 @@ async function main() {
 
   entries.push({ loc: `${BASE_URL}/about/`, changefreq: 'yearly', priority: '0.4', lastmod: today });
   entries.push({ loc: `${BASE_URL}/faq/`, changefreq: 'monthly', priority: '0.5', lastmod: today });
-  entries.push({ loc: `${BASE_URL}/favourites/`, changefreq: 'monthly', priority: '0.4', lastmod: today });
   entries.push({ loc: `${BASE_URL}/terms/`, changefreq: 'yearly', priority: '0.3', lastmod: today });
   entries.push({ loc: `${BASE_URL}/privacy/`, changefreq: 'yearly', priority: '0.3', lastmod: today });
   entries.push({ loc: `${BASE_URL}/llms.txt`, changefreq: 'monthly', priority: '0.2', lastmod: today });
+
+  // A noindex page must never sit in the sitemap (it tells crawlers to ignore
+  // the URL while the sitemap asks them to visit it).
+  const listed = entries.filter((e) => !NOINDEX_PATHS.has(e.loc.replace(BASE_URL, '')));
 
   const sitemap =
     [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      entries.map(urlEntry).join('\n'),
+      listed.map(urlEntry).join('\n'),
       '</urlset>',
       '',
     ].join('\n') + '\n';
@@ -121,7 +134,7 @@ async function main() {
   await writeFile(resolve(root, 'sitemap.xml'), sitemap, 'utf8');
   await writeFile(resolve(root, 'robots.txt'), robots, 'utf8');
 
-  console.log(`Wrote sitemap.xml (${entries.length} URLs) and robots.txt for ${BASE_URL}`);
+  console.log(`Wrote sitemap.xml (${listed.length} URLs) and robots.txt for ${BASE_URL}`);
 }
 
 main().catch((err) => {

@@ -254,3 +254,77 @@ test('does nothing, and exits cleanly, when videos.json is missing', async (t) =
   assert.equal(summary.videoPages, 0);
   assert.ok(!existsSync(join(root, 'v')), 'no pages written');
 });
+
+const titleOf = (html) => (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+const descOf = (html) =>
+  (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+
+test('videos that share a title still get unique titles and descriptions', async (t) => {
+  const root = await makeSite();
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  // Three videos with the exact same title — two even share a publish date.
+  const dupes = [
+    { id: 'dup-a', title: 'Color Crunch Lunch', section: 'main', published: '2026-01-05', tags: ['party'] },
+    { id: 'dup-b', title: 'Color Crunch Lunch', section: 'main', published: '2024-03-02', tags: ['party'] },
+    { id: 'dup-c', title: 'Color Crunch Lunch', section: 'main', published: '2024-03-02', tags: ['party'] },
+  ];
+  await writeFile(join(root, 'data', 'videos.json'), JSON.stringify(dupes));
+  await buildSite(root, { log: () => {} });
+
+  const pages = await Promise.all(
+    ['dup-a', 'dup-b', 'dup-c'].map((id) => readFile(join(root, 'v', id, 'index.html'), 'utf8'))
+  );
+  const titles = pages.map(titleOf);
+  const descriptions = pages.map(descOf);
+  assert.equal(new Set(titles).size, 3, `titles unique: ${titles.join(' / ')}`);
+  assert.equal(new Set(descriptions).size, 3, 'descriptions unique');
+  for (const title of titles) assert.ok(title.length < 62, `title under 62: ${title}`);
+});
+
+test('a main tag and a kids tag with the same name get distinct titles', async (t) => {
+  const root = await makeSite();
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const list = [
+    { id: 'm1', title: 'Main One', section: 'main', published: '2026-01-05', tags: ['animals'] },
+    { id: 'm2', title: 'Main Two', section: 'main', published: '2026-01-04', tags: ['animals'] },
+    { id: 'm3', title: 'Main Three', section: 'main', published: '2026-01-03', tags: ['animals'] },
+    { id: 'k1', title: 'Kids One', section: 'kids', published: '2026-01-05', tags: ['animals'] },
+    { id: 'k2', title: 'Kids Two', section: 'kids', published: '2026-01-04', tags: ['animals'] },
+    { id: 'k3', title: 'Kids Three', section: 'kids', published: '2026-01-03', tags: ['animals'] },
+  ];
+  await writeFile(join(root, 'data', 'videos.json'), JSON.stringify(list));
+  await buildSite(root, { log: () => {} });
+
+  const main = await readFile(join(root, 'tag', 'animals', 'index.html'), 'utf8');
+  const kids = await readFile(join(root, 'kids', 'tag', 'animals', 'index.html'), 'utf8');
+  assert.notEqual(titleOf(main), titleOf(kids), 'main and kids tag titles differ');
+});
+
+test('an existing sitemap entry for a noindex page is dropped', async (t) => {
+  const root = await makeSite();
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  // A noindex page that a previous build wrongly listed in the sitemap.
+  await mkdir(join(root, 'favourites'), { recursive: true });
+  await writeFile(
+    join(root, 'favourites', 'index.html'),
+    '<!doctype html><html><head><meta name="robots" content="noindex">' +
+      '<title>Favourites</title></head><body></body></html>'
+  );
+  await writeFile(
+    join(root, 'sitemap.xml'),
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      `  <url>\n    <loc>${BASE}/favourites/</loc>\n  </url>\n` +
+      `  <url>\n    <loc>${BASE}/faq/</loc>\n  </url>\n` +
+      '</urlset>\n'
+  );
+
+  await buildSite(root, { log: () => {} });
+
+  const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
+  assert.ok(!sitemap.includes(`${BASE}/favourites/`), 'noindex page dropped from the sitemap');
+  assert.ok(sitemap.includes(`${BASE}/faq/`), 'indexable page kept in the sitemap');
+});

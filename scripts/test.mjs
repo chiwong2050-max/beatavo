@@ -111,12 +111,27 @@ function pageTests() {
 /* ------------------------------------------------------------- sitemap */
 
 async function sitemapTests() {
-  console.log('sitemap — new pages are listed');
+  console.log('sitemap — new pages are listed, noindex pages are not');
   const xml = await readFile(join(root, 'sitemap.xml'), 'utf8').catch(() => '');
-  for (const path of ['/faq/', '/terms/', '/favourites/', '/llms.txt']) {
+  for (const path of ['/faq/', '/terms/', '/llms.txt']) {
     check(`sitemap lists ${path}`, xml.includes(`<loc>https://beatavo.com${path}</loc>`));
   }
   check('sitemap has no noindex markers', !xml.includes('noindex'));
+
+  // A noindex page must never be asked to be crawled via the sitemap.
+  for (const path of [
+    '/favourites/',
+    '/favorites/',
+    '/playlists/',
+    '/embed/',
+    '/offline.html',
+    '/404.html',
+  ]) {
+    check(
+      `sitemap leaves noindex page out: ${path}`,
+      !xml.includes(`<loc>https://beatavo.com${path}</loc>`)
+    );
+  }
 
   const robots = await readFile(join(root, 'robots.txt'), 'utf8').catch(() => '');
   check('robots.txt allows crawlers', /Allow: \//.test(robots));
