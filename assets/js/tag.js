@@ -68,7 +68,7 @@ function cardMarkup(video) {
     <article class="card">
       <a class="card__link" href="../watch/?v=${encodeURIComponent(video.id)}&tag=${encodeURIComponent(tag)}">
         <span class="card__thumb">
-          <img src="${thumbnailUrl(video.id)}" alt="" width="480" height="360"
+          <img src="${thumbnailUrl(video.id)}" alt="${escapeHtml(video.title)}" width="480" height="360"
                loading="lazy" decoding="async">
           <span class="card__play">${PLAY_ICON}</span>
         </span>

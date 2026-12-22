@@ -208,7 +208,7 @@ function renderQueue() {
           <button class="queue__item" type="button" data-index="${pos}"
                   title="${escapeHtml(video.title)}">
             <span class="queue__thumb">
-              <img src="${thumbnailUrl(video.id, 'mqdefault')}" alt="" width="320" height="180"
+              <img src="${thumbnailUrl(video.id, 'mqdefault')}" alt="${escapeHtml(video.title)}" width="320" height="180"
                    loading="lazy" decoding="async">
             </span>
             <span class="queue__title">${escapeHtml(video.title)}</span>
@@ -270,7 +270,7 @@ function renderRelated(video) {
         <li class="related__item">
           <a class="related__link" href="../watch/?v=${encodeURIComponent(v.id)}">
             <span class="related__thumb">
-              <img src="${thumbnailUrl(v.id, 'mqdefault')}" alt="" width="320" height="180"
+              <img src="${thumbnailUrl(v.id, 'mqdefault')}" alt="${escapeHtml(v.title)}" width="320" height="180"
                    loading="lazy" decoding="async">
             </span>
             <span class="related__title">${escapeHtml(v.title)}</span>
@@ -284,7 +284,7 @@ function showFacade(video) {
   stage.innerHTML = `
     <button class="player__facade" id="facade" type="button"
             aria-label="${escapeHtml(`${t('action_play')} ${video.title}`)}">
-      <img src="${thumbnailUrl(video.id)}" alt="" width="480" height="360"
+      <img src="${thumbnailUrl(video.id)}" alt="${escapeHtml(video.title)}" width="480" height="360"
            fetchpriority="high" decoding="async">
       <span class="player__facade-play"><span>${PLAY_SVG} ${escapeHtml(t('facade_play'))}</span></span>
     </button>`;

@@ -108,7 +108,7 @@ function cardMarkup(video) {
     <article class="card" data-id="${escapeHtml(video.id)}">
       <a class="card__link" href="${watchHref(video.id, prefix)}">
         <span class="card__thumb">
-          <img src="${thumbnailUrl(video.id)}" alt="" width="480" height="360"
+          <img src="${thumbnailUrl(video.id)}" alt="${escapeHtml(video.title)}" width="480" height="360"
                loading="lazy" decoding="async">
           <span class="card__play">${PLAY_ICON}</span>
         </span>
@@ -252,7 +252,7 @@ function renderDanceOfTheDay() {
   if (!pick) return;
   dotdLink.href = `${prefix}watch/?v=${encodeURIComponent(pick.id)}&autoplay=1`;
   dotdThumb.src = thumbnailUrl(pick.id);
-  dotdThumb.alt = '';
+  dotdThumb.alt = pick.title;
   dotdTitle.textContent = pick.title;
   dotdSection.hidden = false;
 }
@@ -288,7 +288,7 @@ function renderRecentlyPlayed() {
       <li class="recent__item">
         <a class="recent__link" href="${watchHref(video.id, prefix)}">
           <span class="recent__thumb">
-            <img src="${thumbnailUrl(video.id)}" alt="" width="320" height="180"
+            <img src="${thumbnailUrl(video.id)}" alt="${escapeHtml(video.title)}" width="320" height="180"
                  loading="lazy" decoding="async">
           </span>
           <span class="recent__title">${escapeHtml(video.title)}</span>
@@ -325,7 +325,7 @@ function renderTagSections() {
             <li>
               <a class="recent__link" href="${watchHref(video.id, prefix)}">
                 <span class="recent__thumb">
-                  <img src="${thumbnailUrl(video.id)}" alt="" width="320" height="180"
+                  <img src="${thumbnailUrl(video.id)}" alt="${escapeHtml(video.title)}" width="320" height="180"
                        loading="lazy" decoding="async">
                 </span>
                 <span class="recent__title">${escapeHtml(video.title)}</span>

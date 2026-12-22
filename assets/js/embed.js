@@ -62,7 +62,7 @@ function showFacade(title) {
   const label = title ? `${t('action_play')} ${title}` : t('facade_play');
   stage.innerHTML = `
     <button class="player__facade" id="facade" type="button" aria-label="${escapeHtml(label)}">
-      <img src="${thumbnailUrl(id)}" alt="" width="480" height="360"
+      <img src="${thumbnailUrl(id)}" alt="${escapeHtml(title || 'Video thumbnail')}" width="480" height="360"
            fetchpriority="high" decoding="async">
       <span class="player__facade-play"><span>${PLAY_SVG} ${escapeHtml(t('facade_play'))}</span></span>
     </button>`;

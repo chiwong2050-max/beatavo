@@ -294,7 +294,7 @@ function headerHtml(prefix, { kids = false } = {}) {
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="${prefix}">
-        <img class="brand__mark" src="${prefix}assets/icons/favicon.svg" alt="" width="32" height="32">
+        <img class="brand__mark" src="${prefix}assets/icons/favicon.svg" alt="" aria-hidden="true" width="32" height="32">
         Beatavo
       </a>
       <nav class="header-nav" aria-label="Primary">
@@ -443,7 +443,7 @@ function relatedList(prefix, video, videos) {
       (v) => `          <li class="related__item">
             <a class="related__link" href="${prefix}v/${encodeURIComponent(v.id)}/">
               <span class="related__thumb">
-                <img src="${thumbUrl(v.id, 'mqdefault')}" alt="" width="320" height="180" loading="lazy" decoding="async">
+                <img src="${thumbUrl(v.id, 'mqdefault')}" alt="${esc(v.title)}" width="320" height="180" loading="lazy" decoding="async">
               </span>
               <span class="related__title">${esc(v.title)}</span>
             </a>
@@ -486,7 +486,7 @@ ${breadcrumb(prefix, video, video.title)}
 ${kidsNotice}      <div class="player__stage video-page__stage">
         <button class="player__facade" id="videoFacade" type="button"
                 aria-label="${esc(`Play ${video.title}`)}" data-video-id="${esc(video.id)}">
-          <img src="${thumbUrl(video.id)}" alt="" width="480" height="360" fetchpriority="high" decoding="async">
+          <img src="${thumbUrl(video.id)}" alt="${esc(video.title)}" width="480" height="360" fetchpriority="high" decoding="async">
           <span class="player__facade-play"><span>${PLAY_SVG} <span data-i18n="facade_play">Play</span></span></span>
         </button>
       </div>
@@ -573,7 +573,11 @@ function renderTagPage(page, { cssHref, jsHref, usedTitles = new Set() }) {
   const canonical = `${BASE_URL}${page.urlPath}`;
   // The Kids area has its own tags, so the same tag name can appear in both
   // sections — the section keeps the two page titles from colliding.
-  const title = uniqueTitle(`${label} dance videos${kids ? ' for kids' : ''}${TITLE_SUFFIX}`, usedTitles);
+  const stem = `${label} dance videos${kids ? ' for kids' : ''}`;
+  const room = MAX_TITLE - TITLE_SUFFIX.length;
+  const clipped =
+    stem.length > room ? `${stem.slice(0, room - 1).trimEnd()}…` : stem;
+  const title = uniqueTitle(`${clipped}${TITLE_SUFFIX}`, usedTitles);
   const description = `Watch ${page.count} ${label} dance ${
     page.count === 1 ? 'video' : 'videos'
   } on Beatavo${kids ? ' Kids' : ''} — fun cartoon music videos to play along with.`;
@@ -584,7 +588,7 @@ function renderTagPage(page, { cssHref, jsHref, usedTitles = new Set() }) {
       (v) => `        <article class="card${kids ? ' card--kids' : ''}">
           <a class="card__link" href="${prefix}v/${encodeURIComponent(v.id)}/">
             <span class="card__thumb">
-              <img src="${thumbUrl(v.id)}" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="${thumbUrl(v.id)}" alt="${esc(v.title)}" width="480" height="360" loading="lazy" decoding="async">
               <span class="card__play">${PLAY_SVG}</span>
             </span>
             <span class="card__title">${esc(v.title)}</span>
@@ -647,7 +651,7 @@ function staticCard(video, { kids = false, href }) {
   return `      <article class="card${kids ? ' card--kids' : ''}">
         <a class="card__link" href="${href}">
           <span class="card__thumb">
-            <img src="${thumbUrl(video.id)}" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <img src="${thumbUrl(video.id)}" alt="${esc(video.title)}" width="480" height="360" loading="lazy" decoding="async">
             <span class="card__play">${PLAY_SVG}</span>
           </span>
           <span class="card__title">${esc(video.title)}</span>

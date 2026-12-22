@@ -52,7 +52,7 @@ function cardMarkup(video) {
     <article class="card" data-id="${escapeHtml(video.id)}">
       <a class="card__link" href="${watchHref(video.id)}">
         <span class="card__thumb">
-          <img src="${thumbnailUrl(video.id)}" alt="" width="480" height="360"
+          <img src="${thumbnailUrl(video.id)}" alt="${escapeHtml(video.title)}" width="480" height="360"
                loading="lazy" decoding="async">
           <span class="card__play">${PLAY_ICON}</span>
         </span>
@@ -104,7 +104,7 @@ function renderTopDances() {
         <span class="top-dance__rank" aria-hidden="true">${i + 1}</span>
         <a class="top-dance__link" href="${watchHref(video.id)}">
           <span class="top-dance__thumb">
-            <img src="${thumbnailUrl(video.id, 'mqdefault')}" alt="" width="320" height="180"
+            <img src="${thumbnailUrl(video.id, 'mqdefault')}" alt="${escapeHtml(video.title)}" width="320" height="180"
                  loading="lazy" decoding="async">
           </span>
           <span class="top-dance__title">${escapeHtml(video.title)}</span>

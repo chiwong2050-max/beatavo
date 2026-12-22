@@ -40,7 +40,7 @@ function buildBanner() {
   el.setAttribute('role', 'region');
   el.setAttribute('aria-label', 'Install Beatavo');
   el.innerHTML = `
-    <img class="install-banner__icon" src="${ICON}" alt="" width="36" height="36">
+    <img class="install-banner__icon" src="${ICON}" alt="" aria-hidden="true" width="36" height="36">
     <span class="install-banner__text" data-i18n="install_banner">Add Beatavo to your home screen</span>
     <button class="btn btn--play install-banner__add" type="button" data-i18n="install_add">Add</button>
     <button class="install-banner__close" type="button"
