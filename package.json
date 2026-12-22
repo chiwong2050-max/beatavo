@@ -9,6 +9,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "build:pages": "node scripts/build-pages.mjs --site .",
+    "build:locales": "node scripts/build-locales.mjs",
     "test": "node scripts/test.mjs && node --test scripts/test-pages.mjs",
     "test:pages": "node --test scripts/test-pages.mjs"
   }

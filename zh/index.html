@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hans" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="page_title">Beatavo — 跟着卡通舞蹈视频一起跳</title>
+  <meta name="description" content="Beatavo 是一种快速、适合全家观看和跟跳卡通音乐视频的方式。播放全部，或从 Beatavo 和 Beatavo Kids 中选择。" data-i18n-content="page_description">
+  <meta name="theme-color" content="#7c4dff">
+  <link rel="canonical" href="https://beatavo.com/zh/" data-locale-url>
+  <link rel="alternate" hreflang="en" href="https://beatavo.com/">
+  <link rel="alternate" hreflang="es" href="https://beatavo.com/es/">
+  <link rel="alternate" hreflang="pt" href="https://beatavo.com/pt/">
+  <link rel="alternate" hreflang="fr" href="https://beatavo.com/fr/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beatavo.com/zh/">
+  <link rel="alternate" hreflang="hi" href="https://beatavo.com/hi/">
+  <link rel="alternate" hreflang="ar" href="https://beatavo.com/ar/">
+  <link rel="alternate" hreflang="id" href="https://beatavo.com/id/">
+  <link rel="alternate" hreflang="x-default" href="https://beatavo.com/">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Beatavo">
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <script>try{var t=localStorage.getItem('beatavo:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+
+  <!-- Open Graph / social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Beatavo">
+  <meta property="og:title" content="Beatavo — 跟着卡通舞蹈视频一起跳" data-i18n-content="page_title">
+  <meta property="og:description" content="观看并跟跳有趣的卡通音乐视频。适合家庭、快速又免费。" data-i18n-content="page_share_description">
+  <meta property="og:url" content="https://beatavo.com/zh/" data-locale-url>
+  <meta property="og:image" content="https://beatavo.com/assets/images/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Beatavo — 跟着卡通舞蹈视频一起跳" data-i18n-content="page_title">
+  <meta name="twitter:description" content="观看并跟跳有趣的卡通音乐视频。适合家庭、快速又免费。" data-i18n-content="page_share_description">
+  <meta name="twitter:image" content="https://beatavo.com/assets/images/og.png">
+
+  <!-- Structured data: the site itself (per-video VideoObject is added on watch pages) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Beatavo",
+    "url": "https://beatavo.com/",
+    "description": "Fast, family-safe cartoon dance videos to watch and play along with.",
+    "inLanguage": "zh-Hans",
+    "publisher": { "@type": "Organization", "name": "Beatavo", "url": "https://beatavo.com/" }
+  }
+  </script>
+</head>
+<body data-prefix="../" data-locale="zh-Hans">
+  <a class="skip-link" href="#main" data-i18n="skip_to_content">跳到内容</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="../">
+        <img class="brand__mark" src="../assets/icons/favicon.svg" alt="" width="32" height="32">
+        Beatavo
+      </a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#main" data-i18n="nav_videos">视频</a>
+        <a href="../kids/" data-i18n="nav_kids">儿童</a>
+        <a href="../playlists/" data-i18n="nav_playlists">播放列表</a>
+        <a href="../favourites/" data-i18n="nav_favourites">收藏</a>
+        <a href="../privacy/" data-i18n="nav_privacy">隐私</a>
+      </nav>
+      <button class="mode-toggle" id="kidsModeBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span class="mode-toggle__text" data-i18n="kids_mode">儿童模式</span>
+      </button>
+      <label class="lang">
+        <span class="visually-hidden" data-i18n="language">语言</span>
+        <select class="lang__select" data-language-picker aria-label="语言" data-i18n-aria-label="language"></select>
+      </label>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+
+      <section class="hero" aria-labelledby="heroTitle">
+        <h1 id="heroTitle" data-i18n="hero_title">选个节拍一起跳</h1>
+        <p data-i18n="hero_subtitle">适合所有人的卡通音乐视频。按下播放，继续跳舞——下一个视频会自动开始。</p>
+        <div class="hero__actions">
+          <button class="btn btn--play" id="playAll" type="button">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l10.8-6.86a1.06 1.06 0 0 0 0-1.8L9.56 4.24A1.06 1.06 0 0 0 8 5.14Z"/></svg>
+            <span data-i18n="btn_play_all">播放全部</span>
+          </button>
+          <button class="btn btn--shuffle" id="shufflePlay" type="button">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 4h4v4M20 4l-7.5 7.5M4 20l5.5-5.5M16 20h4v-4M20 20l-5.5-5.5M4 4l4 4"/></svg>
+            <span data-i18n="btn_shuffle">随机播放</span>
+          </button>
+          <a class="btn btn--challenge" href="../challenge/">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+            <span data-i18n="challenge_title">舞蹈挑战</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="dotd" id="danceOfTheDay" aria-labelledby="dotdLabel" hidden>
+        <h2 class="dotd__label" id="dotdLabel" data-i18n="dance_of_the_day">每日一舞</h2>
+        <p class="dotd__hint" data-i18n="dance_of_the_day_body">今日精选——每天所有人都一样。</p>
+        <a class="dotd__card" id="dotdLink" href="#">
+          <span class="dotd__thumb">
+            <img id="dotdThumb" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <span class="dotd__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l10.8-6.86a1.06 1.06 0 0 0 0-1.8L9.56 4.24A1.06 1.06 0 0 0 8 5.14Z"/></svg>
+            </span>
+          </span>
+          <span class="dotd__body">
+            <span class="dotd__title" id="dotdVideoTitle"></span>
+            <span class="dotd__cta">
+              <span data-i18n="btn_watch_now">立即观看</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8.5 5.5A1 1 0 0 0 7 6.37v11.26a1 1 0 0 0 1.5.87l8.5-5.63a1 1 0 0 0 0-1.74L8.5 5.5Z"/></svg>
+            </span>
+          </span>
+        </a>
+      </section>
+
+      <section class="recent" id="recentRow" aria-labelledby="recentLabel" hidden>
+        <h2 class="recent__label" id="recentLabel" data-i18n="recently_played">最近播放</h2>
+        <ul class="recent__list" id="recentList"></ul>
+      </section>
+
+      <nav class="tag-nav" id="tagNav" aria-labelledby="tagNavLabel" hidden>
+        <h2 class="tag-nav__label" id="tagNavLabel" data-i18n="browse_tags">按标签浏览</h2>
+        <ul class="tag-nav__list" id="tagList"></ul>
+      </nav>
+
+      <div class="tabs" role="tablist" aria-label="Video sections">
+        <button class="tab" role="tab" id="tab-main" data-section="main"
+                aria-selected="true" aria-controls="videoGrid" data-i18n="tab_main">Beatavo</button>
+        <button class="tab" role="tab" id="tab-kids" data-section="kids"
+                aria-selected="false" aria-controls="videoGrid" tabindex="-1" data-i18n="tab_kids">Beatavo 儿童</button>
+        <button class="tab" role="tab" id="tab-favourites" data-section="favourites"
+                aria-selected="false" aria-controls="videoGrid" tabindex="-1" data-i18n="tab_favourites">收藏</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="visually-hidden" for="search" data-i18n="search_label">搜索视频</label>
+        <input class="search" id="search" type="search" data-i18n-placeholder="搜索视频"
+               placeholder="Search videos" autocomplete="off" enterkeyhint="search">
+      </div>
+      <p class="search-note" id="searchNote" role="status" aria-live="polite" hidden></p>
+
+      <div class="section-head">
+        <h2 id="sectionTitle">Beatavo</h2>
+        <span class="count" id="sectionCount"></span>
+      </div>
+
+      <div class="video-grid" id="videoGrid" role="tabpanel" aria-labelledby="tab-main">
+        <!-- build:videos -->
+        <!-- /build:videos -->
+      </div>
+
+      <section class="tag-sections" id="tagSections" aria-labelledby="tagSectionsLabel" hidden>
+        <h2 class="tag-sections__heading" id="tagSectionsLabel" data-i18n="explore_tags">按标签浏览</h2>
+        <div id="tagSectionsList"></div>
+      </section>
+
+      <section class="home-about prose" aria-labelledby="aboutBeatavo">
+        <h2 id="aboutBeatavo" data-i18n="about_title">关于 Beatavo</h2>
+        <p data-i18n="about_intro">Beatavo 是一个免费、适合家庭的卡通舞蹈音乐视频乐园。选一支舞，按下播放，跟着动起来——无需注册，也无需安装，除非你想把网站放到主屏幕。视频托管在 YouTube 上，播放流畅又熟悉，而周围的页面保持简洁明亮。</p>
+
+        <h3 data-i18n="about_watch_title">观看，或让音乐继续</h3>
+        <p data-i18n-html="about_watch_body"><strong>播放全部</strong>会从列表顶部开始一直播放：一支舞结束后，下一支会自动开始。<strong>随机播放</strong>则从你正在浏览的内容中随机挑一支舞。两个按钮都会跟随你打开的栏目，所以在 Beatavo、Beatavo Kids 和你收藏的舞蹈中都能用。</p>
+
+        <h3 data-i18n="about_daily_title">每天都有新内容</h3>
+        <p data-i18n-html="about_daily_body">首页的<strong>每日一舞</strong>卡片每天展示同一个精选，对所有人都一样——这是回来的好理由。想要更多时，<a href="/challenge/">舞蹈挑战</a>会连续播放几首歌，并为你回来的日子保留连续记录。</p>
+
+        <h3 data-i18n="about_find_title">找到你的下一个最爱</h3>
+        <p data-i18n="about_find_body">标签页可在 Beatavo 主合集、Beatavo Kids 合集和你收藏的舞蹈之间切换。你也可以按标签浏览：主题标签和标签行按心情、动物、派对等分组，每个标签都有自己的页面和完整列表。搜索框可按标题查找视频，还能容忍小的拼写错误。页头的语言选择器可翻译网站，儿童模式按钮则让小朋友留在更简单的 Kids 区域。</p>
+
+        <h3 data-i18n="about_personal_title">打造属于你的体验</h3>
+        <p data-i18n-html="about_personal_body">点按任意视频上的爱心即可保存到<a href="/favourites/">收藏</a>。收藏、<a href="/playlists/">播放列表</a>和最近播放记录只保存在你自己的设备上——没有账号，也没有云端。为生日派对或睡前放松建一个播放列表，然后连续播放。</p>
+
+        <h3 data-i18n="about_family_title">一家人跳舞，少点混乱</h3>
+        <p data-i18n-html="about_family_body">清出一小块地方，把易碎的东西挪开。音量保持舒适——足够听清节拍，又不会震到小朋友的耳朵。每隔几首歌休息一下，喝点水，不用担心动作是否标准；一起动起来、一起笑才是重点。想要更安静的选择，<a href="/kids/">Beatavo Kids</a> 区域有大按钮和更简单的布局。</p>
+
+        <h3 data-i18n="about_next_title">接下来去哪里</h3>
+        <p data-i18n-html="about_next_body">从 <a href="/kids/">Kids</a> 区域开始，看看<a href="/favourites/">收藏</a>里保存的舞蹈，或你自己的<a href="/playlists/">播放列表</a>。想看完整介绍，请读<a href="/about/">关于</a>、浏览<a href="/faq/">常见问题</a>，或直接进入<a href="/challenge/">舞蹈挑战</a>。</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__tagline" data-i18n="footer_tagline">视频托管在 YouTube 上。</p>
+      <a class="site-footer__risk" href="../terms/" data-i18n="footer_risk">请自行承担使用风险——见条款。</a>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="btn btn--coffee" href="https://buymeacoffee.com/aussieloo?ref=beatavo"
+           target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 4h14a1 1 0 0 1 1 1v2h1.5A2.5 2.5 0 0 1 23 9.5v1A2.5 2.5 0 0 1 20.5 13H19v1a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V4Zm15 5v2h1.5a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5H19ZM5 21a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
+          <span data-i18n="footer_coffee">请我喝杯咖啡</span>
+        </a>
+        <a class="footer-link" href="../about/" data-i18n="footer_about">关于</a>
+        <a class="footer-link" href="../privacy/" data-i18n="footer_privacy">隐私</a>
+        <a class="footer-link" href="../terms/" data-i18n="footer_terms">条款</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="../assets/js/home.js"></script>
+</body>
+</html>

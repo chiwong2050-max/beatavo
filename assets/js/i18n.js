@@ -18,6 +18,17 @@ export const LOCALES = [
 const STORAGE_KEY = 'beatavo:lang';
 const I18N_BASE = new URL('../../i18n/', import.meta.url);
 
+/** URL path segment for each locale. English lives at the site root. */
+export const URL_CODES = {
+  es: 'es',
+  pt: 'pt',
+  fr: 'fr',
+  'zh-Hans': 'zh',
+  hi: 'hi',
+  ar: 'ar',
+  id: 'id',
+};
+
 let dict = {};
 let current = 'en';
 
@@ -44,6 +55,37 @@ function savedLocale() {
   return '';
 }
 
+function saveLocale(code) {
+  try {
+    localStorage.setItem(STORAGE_KEY, code);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** The locale of a language URL such as /es/ (English has no prefix). */
+function localeFromPath() {
+  const first = (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
+  if (!first) return '';
+  for (const [code, urlCode] of Object.entries(URL_CODES)) {
+    if (urlCode === first) return code;
+  }
+  if (first === 'zh-hans') return 'zh-Hans';
+  return '';
+}
+
+/** The hreflang alternate for a locale, when the page declares them. */
+function alternateFor(code) {
+  const wanted = new Set([code.toLowerCase()]);
+  if (URL_CODES[code]) wanted.add(URL_CODES[code].toLowerCase());
+  for (const link of document.querySelectorAll('link[rel="alternate"][hreflang]')) {
+    if (wanted.has((link.getAttribute('hreflang') || '').toLowerCase())) {
+      return link.getAttribute('href') || '';
+    }
+  }
+  return '';
+}
+
 /** Map a BCP-47 tag such as "pt-BR" onto one of our locales. */
 function matchLocale(tag) {
   const lower = String(tag).toLowerCase();
@@ -59,6 +101,13 @@ function matchLocale(tag) {
 }
 
 function detectLocale() {
+  // A language URL (/es/, /fr/, …) always wins, so shared links open in their
+  // own language even on a device that remembers another one.
+  const fromPath = localeFromPath();
+  if (fromPath) {
+    saveLocale(fromPath);
+    return fromPath;
+  }
   const saved = savedLocale();
   if (saved) return saved;
   const preferred =
@@ -81,10 +130,21 @@ async function loadDict(code) {
 /** Swap locales on demand (used by the picker) and reload to re-render. */
 export function setLocale(code) {
   if (!LOCALES.some((l) => l.code === code)) return;
-  try {
-    localStorage.setItem(STORAGE_KEY, code);
-  } catch {
-    /* ignore */
+  saveLocale(code);
+  // When the page has language URLs (the home page), go to the chosen one so
+  // the language survives a reload even if storage is blocked. Keep the hash.
+  const alternate = alternateFor(code);
+  if (alternate) {
+    const target = new URL(alternate, location.href);
+    // hreflang links are absolute production URLs; keep local previews and
+    // staging servers on their own origin and only follow the path.
+    if (target.origin !== location.origin) {
+      target.protocol = location.protocol;
+      target.host = location.host;
+    }
+    if (location.hash) target.hash = location.hash;
+    location.assign(target.href);
+    return;
   }
   location.reload();
 }
@@ -94,6 +154,10 @@ export function applyTranslations(root = document) {
   root.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (key in dict) el.textContent = dict[key];
+  });
+  root.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-html');
+    if (key in dict) el.innerHTML = dict[key];
   });
   root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     const key = el.getAttribute('data-i18n-placeholder');
@@ -106,6 +170,10 @@ export function applyTranslations(root = document) {
   root.querySelectorAll('[data-i18n-title]').forEach((el) => {
     const key = el.getAttribute('data-i18n-title');
     if (key in dict) el.setAttribute('title', dict[key]);
+  });
+  root.querySelectorAll('[data-i18n-content]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-content');
+    if (key in dict) el.setAttribute('content', dict[key]);
   });
 }
 

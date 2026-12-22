@@ -283,12 +283,18 @@ UI strings live in [`i18n/`](i18n) as one JSON file per locale:
 - [`assets/js/i18n.js`](assets/js/i18n.js) auto-detects the browser language (matching
   BCP-47 tags such as `pt-BR` → `pt`) and falls back to English for any missing key.
 - A saved choice wins and is stored under `beatavo:lang`; the header picker switches
-  locales and reloads.
+  locales. On the home page it also navigates to the language's own URL (`/es/`, `/pt/`,
+  `/fr/`, `/zh/`, `/hi/`, `/ar/`, `/id/`), so a shared link opens in the right language
+  even when storage is blocked.
+- Those URLs are real, server-rendered copies of the home page with their own
+  `<title>`, description, canonical and `hreflang` alternates. Rebuild them with
+  `npm run build:locales` after editing `index.html` or a translation.
 - Arabic sets `dir="rtl"` on the document.
 - **Video titles stay exactly as authored** — only the interface is translated.
 
-To add a language, drop a new `<code>.json` in `i18n/` (copy `en.json` and translate)
-and add its entry to `LOCALES` in `assets/js/i18n.js`.
+To add a language, drop a new `<code>.json` in `i18n/` (copy `en.json` and translate),
+add its entry to `LOCALES` and `URL_CODES` in `assets/js/i18n.js`, then run
+`npm run build:locales`.
 
 ---
 

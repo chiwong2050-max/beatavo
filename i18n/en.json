@@ -163,5 +163,22 @@
   "video_section": "Section",
   "video_play_all_here": "Play all from here",
   "video_fav_save": "Save to Favourites",
-  "video_fav_saved": "Saved to Favourites"
+  "video_fav_saved": "Saved to Favourites",
+  "page_title": "Beatavo — fun cartoon dance videos to play along with",
+  "page_description": "Beatavo is a fast, family-safe way to watch and dance along with fun cartoon music videos. Play all, or pick from Beatavo and Beatavo Kids.",
+  "page_share_description": "Watch and dance along with fun cartoon music videos. Family-safe, fast and free.",
+  "about_title": "About Beatavo",
+  "about_intro": "Beatavo is a free, family-friendly home for fun cartoon dance music videos. Pick a dance, press play and move along — there is nothing to sign up for and nothing to install unless you want the site on your home screen. Videos are hosted on YouTube, so playback is smooth and familiar, while the page around it stays simple and bright.",
+  "about_watch_title": "Watch, or let the music roll",
+  "about_watch_body": "<strong>Play all</strong> starts at the top of the list and keeps going: when one dance finishes, the next one begins automatically. <strong>Shuffle play</strong> picks a random dance from whatever you are browsing instead. Both buttons follow the section you have open, so they work on Beatavo, on Beatavo Kids and on the dances you have saved.",
+  "about_daily_title": "Something for every day",
+  "about_daily_body": "The <strong>Dance of the day</strong> card on the homepage shows one pick that is the same for everyone, every day — a nice reason to come back. When you want more, the <a href=\"/challenge/\">Dance challenge</a> plays a short run of songs back to back and keeps a streak for the days you return.",
+  "about_find_title": "Find your next favourite",
+  "about_find_body": "The tabs switch between the main Beatavo collection, the Beatavo Kids collection and your saved dances. You can also browse by tag: theme chips and tag rows group dances by mood, animal, party and more, and each tag has its own page with the full list. The search box finds videos by title and even forgives small typos. The language picker in the header translates the site, and the kids mode button keeps little ones in the simpler Kids area.",
+  "about_personal_title": "Make it yours",
+  "about_personal_body": "Tap the heart on any video to save it to <a href=\"/favourites/\">Favourites</a>. Favourites, <a href=\"/playlists/\">playlists</a> and your recently played list are stored only on your own device — there is no account and no cloud. Build a playlist for a birthday party or a bedtime wind-down, then play it back to back.",
+  "about_family_title": "A family dance session, minus the chaos",
+  "about_family_body": "Clear a little space and move anything breakable out of the way. Keep the volume comfortable — loud enough to hear the beat, not so loud that it hurts small ears. Take a break every few songs, sip some water, and don't worry about getting the moves right; moving and laughing together is the point. For a calmer option, the <a href=\"/kids/\">Beatavo Kids</a> area has bigger buttons and a simpler layout.",
+  "about_next_title": "Where to go next",
+  "about_next_body": "Start with the <a href=\"/kids/\">Kids</a> space, your saved dances in <a href=\"/favourites/\">Favourites</a>, or your own line-ups in <a href=\"/playlists/\">Playlists</a>. If you want the full story, read <a href=\"/about/\">About</a>, browse the <a href=\"/faq/\">FAQ</a>, or jump straight into the <a href=\"/challenge/\">Dance challenge</a>."
 }

@@ -163,5 +163,22 @@
   "video_section": "Section",
   "video_play_all_here": "Tout lire à partir d'ici",
   "video_fav_save": "Ajouter aux favoris",
-  "video_fav_saved": "Ajouté aux favoris"
+  "video_fav_saved": "Ajouté aux favoris",
+  "page_title": "Beatavo — des clips de danse en dessin animé à suivre en dansant",
+  "page_description": "Beatavo est un moyen rapide et sûr pour toute la famille de regarder et de danser sur des clips musicaux en dessin animé. Tout lire ou choisir entre Beatavo et Beatavo Kids.",
+  "page_share_description": "Regarde et danse sur des clips musicaux en dessin animé. Sûr pour la famille, rapide et gratuit.",
+  "about_title": "À propos de Beatavo",
+  "about_intro": "Beatavo est un espace gratuit et familial pour des clips de danse en dessin animé. Choisis une danse, appuie sur lecture et suis le rythme — il n'y a rien à créer comme compte ni à installer, sauf si tu veux le site sur ton écran d'accueil. Les vidéos sont hébergées sur YouTube, la lecture est donc fluide et familière, tandis que la page autour reste simple et lumineuse.",
+  "about_watch_title": "Regarde, ou laisse la musique tourner",
+  "about_watch_body": "<strong>Tout lire</strong> démarre en haut de la liste et continue : quand une danse se termine, la suivante commence automatiquement. <strong>Lecture aléatoire</strong> choisit plutôt une danse au hasard parmi ce que tu parcours. Les deux boutons suivent la section ouverte, donc ils marchent sur Beatavo, sur Beatavo Kids et sur les danses que tu as enregistrées.",
+  "about_daily_title": "Quelque chose pour chaque jour",
+  "about_daily_body": "La carte <strong>Danse du jour</strong> sur la page d'accueil montre un choix identique pour tout le monde, chaque jour — une bonne raison de revenir. Quand tu en veux plus, le <a href=\"/challenge/\">Défi danse</a> enchaîne quelques chansons d'affilée et garde une série pour les jours où tu reviens.",
+  "about_find_title": "Trouve ton prochain favori",
+  "about_find_body": "Les onglets passent de la collection principale Beatavo à la collection Beatavo Kids et à tes danses enregistrées. Tu peux aussi parcourir par étiquette : les puces de thème et les rangées d'étiquettes regroupent les danses par humeur, animal, fête et plus encore, et chaque étiquette a sa propre page avec la liste complète. La recherche trouve les vidéos par titre et pardonne même les petites fautes de frappe. Le sélecteur de langue dans l'en-tête traduit le site, et le bouton mode enfants garde les petits dans l'espace Kids, plus simple.",
+  "about_personal_title": "Fais-en ton espace",
+  "about_personal_body": "Touche le cœur d'une vidéo pour l'enregistrer dans <a href=\"/favourites/\">Favoris</a>. Les favoris, les <a href=\"/playlists/\">playlists</a> et ton historique récent restent uniquement sur ton appareil : pas de compte, pas de cloud. Crée une playlist pour un anniversaire ou pour t'apaiser avant de dormir, puis lis-la d'affilée.",
+  "about_family_title": "Une séance de danse en famille, sans le chaos",
+  "about_family_body": "Dégage un peu d'espace et écarte ce qui peut se casser. Garde le volume confortable — assez fort pour entendre le rythme, pas au point de faire mal aux petites oreilles. Fais une pause toutes les quelques chansons, bois un peu d'eau et ne t'inquiète pas de réussir les pas ; bouger et rire ensemble, c'est le but. Pour une option plus calme, l'espace <a href=\"/kids/\">Beatavo Kids</a> a de plus gros boutons et une mise en page plus simple.",
+  "about_next_title": "Où aller ensuite",
+  "about_next_body": "Commence par l'espace <a href=\"/kids/\">Kids</a>, tes danses enregistrées dans <a href=\"/favourites/\">Favoris</a> ou tes propres sélections dans <a href=\"/playlists/\">Playlists</a>. Pour toute l'histoire, lis <a href=\"/about/\">À propos</a>, parcours la <a href=\"/faq/\">FAQ</a> ou lance-toi directement dans le <a href=\"/challenge/\">Défi danse</a>."
 }

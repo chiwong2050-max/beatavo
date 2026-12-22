@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 
 import { searchVideos } from '../assets/js/data.js';
+import { LOCALES, URL_CODES } from '../assets/js/i18n.js';
 import {
   handleReport,
   readReports,
@@ -187,6 +188,24 @@ async function i18nTests() {
     const dict = JSON.parse(await readFile(join(dir, `${code}.json`), 'utf8'));
     const missing = enKeys.filter((k) => !(k in dict));
     check(`i18n/${code}.json is valid JSON with all English keys`, missing.length === 0);
+  }
+
+  console.log('i18n — every language has a real page and hreflang alternates');
+  const home = await readFile(join(root, 'index.html'), 'utf8');
+  for (const { code } of LOCALES) {
+    if (code === 'en') continue;
+    const urlCode = URL_CODES[code];
+    const dict = JSON.parse(await readFile(join(dir, `${code}.json`), 'utf8'));
+    const page = await readFile(join(root, urlCode, 'index.html'), 'utf8').catch(() => '');
+    const hero = String(dict.hero_title).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    check(`/${urlCode}/ page exists with <html lang="${code}">`, page.includes(`<html lang="${code}"`));
+    check(`/${urlCode}/ page shows its own hero text`, page.includes(hero));
+    check(
+      `/${urlCode}/ page is self-canonical`,
+      page.includes(`<link rel="canonical" href="https://beatavo.com/${urlCode}/"`)
+    );
+    check(`/${urlCode}/ page declares hreflang alternates`, page.includes(`hreflang="${code}"`));
+    check(`home page links hreflang="${code}"`, home.includes(`hreflang="${code}"`));
   }
 }
 

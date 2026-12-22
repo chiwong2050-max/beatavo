@@ -46,6 +46,9 @@ const tagSections = document.getElementById('tagSections');
 const tagSectionsList = document.getElementById('tagSectionsList');
 const kidsModeBtn = document.getElementById('kidsModeBtn');
 
+/* Pages nested one level down (the /es/ language copies) set data-prefix="../". */
+const prefix = document.body.dataset.prefix || './';
+
 /* Views the grid can show: the two sections, plus the saved favourites.
    Values are i18n keys resolved at render time. */
 const VIEWS = {
@@ -103,7 +106,7 @@ function cardMarkup(video) {
   const label = `${t(fav ? 'fav_remove' : 'fav_add')}: ${video.title}`;
   return `
     <article class="card" data-id="${escapeHtml(video.id)}">
-      <a class="card__link" href="${watchHref(video.id)}">
+      <a class="card__link" href="${watchHref(video.id, prefix)}">
         <span class="card__thumb">
           <img src="${thumbnailUrl(video.id)}" alt="" width="480" height="360"
                loading="lazy" decoding="async">
@@ -230,7 +233,7 @@ async function init() {
       await initI18n();
       i18nReady = true;
     }
-    videos = await loadVideos('./data/videos.json');
+    videos = await loadVideos(`${prefix}data/videos.json`);
     grid.removeAttribute('aria-busy');
     renderDanceOfTheDay();
     renderTags();
@@ -247,7 +250,7 @@ function renderDanceOfTheDay() {
   if (!dotdSection) return;
   const pick = danceOfTheDay(videos);
   if (!pick) return;
-  dotdLink.href = `./watch/?v=${encodeURIComponent(pick.id)}&autoplay=1`;
+  dotdLink.href = `${prefix}watch/?v=${encodeURIComponent(pick.id)}&autoplay=1`;
   dotdThumb.src = thumbnailUrl(pick.id);
   dotdThumb.alt = '';
   dotdTitle.textContent = pick.title;
@@ -263,7 +266,7 @@ function renderTags() {
     .map(
       ({ tag, count }) => `
       <li>
-        <a class="tag-chip" href="${tagHref(tag)}">
+        <a class="tag-chip" href="${tagHref(tag, prefix)}">
           ${escapeHtml(formatTag(tag))}<span class="tag-chip__count">${count}</span>
         </a>
       </li>`
@@ -283,7 +286,7 @@ function renderRecentlyPlayed() {
     .map(
       (video) => `
       <li class="recent__item">
-        <a class="recent__link" href="${watchHref(video.id)}">
+        <a class="recent__link" href="${watchHref(video.id, prefix)}">
           <span class="recent__thumb">
             <img src="${thumbnailUrl(video.id)}" alt="" width="320" height="180"
                  loading="lazy" decoding="async">
@@ -313,14 +316,14 @@ function renderTagSections() {
       <section class="tag-section" aria-labelledby="tagSec-${escapeHtml(tag)}">
         <div class="tag-section__head">
           <h3 id="tagSec-${escapeHtml(tag)}">${escapeHtml(formatTag(tag))}</h3>
-          <a class="see-all" href="${tagHref(tag)}">${escapeHtml(t('see_all'))}</a>
+          <a class="see-all" href="${tagHref(tag, prefix)}">${escapeHtml(t('see_all'))}</a>
         </div>
         <ul class="tag-section__row">
           ${list
             .map(
               (video) => `
             <li>
-              <a class="recent__link" href="${watchHref(video.id)}">
+              <a class="recent__link" href="${watchHref(video.id, prefix)}">
                 <span class="recent__thumb">
                   <img src="${thumbnailUrl(video.id)}" alt="" width="320" height="180"
                        loading="lazy" decoding="async">
@@ -373,14 +376,14 @@ window.addEventListener(FAVOURITES_EVENT, (e) => {
 playAllBtn?.addEventListener('click', () => {
   const first = currentList()[0];
   if (!first) return;
-  location.href = `./watch/?v=${encodeURIComponent(first.id)}&autoplay=1`;
+  location.href = `${prefix}watch/?v=${encodeURIComponent(first.id)}&autoplay=1`;
 });
 
 shuffleBtn?.addEventListener('click', () => {
   const list = currentList();
   if (!list.length) return;
   const pick = list[Math.floor(Math.random() * list.length)];
-  location.href = `./watch/?v=${encodeURIComponent(pick.id)}&autoplay=1`;
+  location.href = `${prefix}watch/?v=${encodeURIComponent(pick.id)}&autoplay=1`;
 });
 
 window.addEventListener('hashchange', () => {
@@ -389,15 +392,15 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ---- Service worker ---- */
-registerServiceWorker('./sw.js');
+registerServiceWorker(`${prefix}sw.js`);
 
 // Kids mode locks the app to /kids/; unlocking happens on the kids page.
 kidsModeBtn?.addEventListener('click', () => {
   setKidsMode(true);
-  location.href = './kids/';
+  location.href = `${prefix}kids/`;
 });
 
 initPlaylistUI();
 
 /* When kids mode is on, the whole app funnels back to /kids/. */
-if (!enforceKidsMode('./kids/')) init();
+if (!enforceKidsMode(`${prefix}kids/`)) init();

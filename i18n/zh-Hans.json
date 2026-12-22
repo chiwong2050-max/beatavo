@@ -163,5 +163,22 @@
   "video_section": "分类",
   "video_play_all_here": "从这里播放全部",
   "video_fav_save": "保存到收藏",
-  "video_fav_saved": "已保存到收藏"
+  "video_fav_saved": "已保存到收藏",
+  "page_title": "Beatavo — 跟着卡通舞蹈视频一起跳",
+  "page_description": "Beatavo 是一种快速、适合全家观看和跟跳卡通音乐视频的方式。播放全部，或从 Beatavo 和 Beatavo Kids 中选择。",
+  "page_share_description": "观看并跟跳有趣的卡通音乐视频。适合家庭、快速又免费。",
+  "about_title": "关于 Beatavo",
+  "about_intro": "Beatavo 是一个免费、适合家庭的卡通舞蹈音乐视频乐园。选一支舞，按下播放，跟着动起来——无需注册，也无需安装，除非你想把网站放到主屏幕。视频托管在 YouTube 上，播放流畅又熟悉，而周围的页面保持简洁明亮。",
+  "about_watch_title": "观看，或让音乐继续",
+  "about_watch_body": "<strong>播放全部</strong>会从列表顶部开始一直播放：一支舞结束后，下一支会自动开始。<strong>随机播放</strong>则从你正在浏览的内容中随机挑一支舞。两个按钮都会跟随你打开的栏目，所以在 Beatavo、Beatavo Kids 和你收藏的舞蹈中都能用。",
+  "about_daily_title": "每天都有新内容",
+  "about_daily_body": "首页的<strong>每日一舞</strong>卡片每天展示同一个精选，对所有人都一样——这是回来的好理由。想要更多时，<a href=\"/challenge/\">舞蹈挑战</a>会连续播放几首歌，并为你回来的日子保留连续记录。",
+  "about_find_title": "找到你的下一个最爱",
+  "about_find_body": "标签页可在 Beatavo 主合集、Beatavo Kids 合集和你收藏的舞蹈之间切换。你也可以按标签浏览：主题标签和标签行按心情、动物、派对等分组，每个标签都有自己的页面和完整列表。搜索框可按标题查找视频，还能容忍小的拼写错误。页头的语言选择器可翻译网站，儿童模式按钮则让小朋友留在更简单的 Kids 区域。",
+  "about_personal_title": "打造属于你的体验",
+  "about_personal_body": "点按任意视频上的爱心即可保存到<a href=\"/favourites/\">收藏</a>。收藏、<a href=\"/playlists/\">播放列表</a>和最近播放记录只保存在你自己的设备上——没有账号，也没有云端。为生日派对或睡前放松建一个播放列表，然后连续播放。",
+  "about_family_title": "一家人跳舞，少点混乱",
+  "about_family_body": "清出一小块地方，把易碎的东西挪开。音量保持舒适——足够听清节拍，又不会震到小朋友的耳朵。每隔几首歌休息一下，喝点水，不用担心动作是否标准；一起动起来、一起笑才是重点。想要更安静的选择，<a href=\"/kids/\">Beatavo Kids</a> 区域有大按钮和更简单的布局。",
+  "about_next_title": "接下来去哪里",
+  "about_next_body": "从 <a href=\"/kids/\">Kids</a> 区域开始，看看<a href=\"/favourites/\">收藏</a>里保存的舞蹈，或你自己的<a href=\"/playlists/\">播放列表</a>。想看完整介绍，请读<a href=\"/about/\">关于</a>、浏览<a href=\"/faq/\">常见问题</a>，或直接进入<a href=\"/challenge/\">舞蹈挑战</a>。"
 }

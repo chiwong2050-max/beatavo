@@ -66,9 +66,9 @@ export function thumbnailUrl(id, size = 'hqdefault') {
   return `https://i.ytimg.com/vi/${encodeURIComponent(id)}/${size}.jpg`;
 }
 
-/** Link to a video's shareable watch page (used from the site root). */
-export function watchHref(id) {
-  return `./watch/?v=${encodeURIComponent(id)}`;
+/** Link to a video's shareable watch page; pass `base` ('../') from nested pages. */
+export function watchHref(id, base = './') {
+  return `${base}watch/?v=${encodeURIComponent(id)}`;
 }
 
 /* --------------------------------------------------------------------------

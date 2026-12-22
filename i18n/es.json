@@ -163,5 +163,22 @@
   "video_section": "Sección",
   "video_play_all_here": "Reproducir todo desde aquí",
   "video_fav_save": "Guardar en Favoritos",
-  "video_fav_saved": "Guardado en Favoritos"
+  "video_fav_saved": "Guardado en Favoritos",
+  "page_title": "Beatavo — vídeos de baile de dibujos animados para seguir el ritmo",
+  "page_description": "Beatavo es una forma rápida y segura para toda la familia de ver y bailar con divertidos vídeos musicales de dibujos animados. Reproduce todo o elige entre Beatavo y Beatavo Kids.",
+  "page_share_description": "Mira y baila con divertidos vídeos musicales de dibujos animados. Seguro para la familia, rápido y gratis.",
+  "about_title": "Acerca de Beatavo",
+  "about_intro": "Beatavo es un hogar gratuito y familiar para divertidos vídeos musicales de baile con dibujos animados. Elige un baile, pulsa reproducir y acompáñalo: no hay que registrarse ni instalar nada, salvo que quieras el sitio en tu pantalla de inicio. Los vídeos están alojados en YouTube, así que la reproducción es fluida y conocida, mientras que la página que los rodea se mantiene sencilla y luminosa.",
+  "about_watch_title": "Mira, o deja que suene la música",
+  "about_watch_body": "<strong>Reproducir todo</strong> empieza por el principio de la lista y sigue: cuando termina un baile, el siguiente comienza solo. <strong>Reproducción aleatoria</strong> elige en su lugar un baile al azar de lo que estés viendo. Ambos botones siguen la sección que tengas abierta, así que funcionan en Beatavo, en Beatavo Kids y en los bailes que hayas guardado.",
+  "about_daily_title": "Algo para cada día",
+  "about_daily_body": "La tarjeta <strong>Baile del día</strong> de la página de inicio muestra una elección que es la misma para todos, cada día: una buena razón para volver. Cuando quieras más, el <a href=\"/challenge/\">Reto de baile</a> reproduce una tanda corta de canciones seguidas y mantiene una racha por los días que vuelves.",
+  "about_find_title": "Encuentra tu próximo favorito",
+  "about_find_body": "Las pestañas cambian entre la colección principal de Beatavo, la colección de Beatavo Kids y tus bailes guardados. También puedes explorar por etiqueta: las fichas de temas y las filas de etiquetas agrupan los bailes por humor, animal, fiesta y más, y cada etiqueta tiene su propia página con la lista completa. El buscador encuentra vídeos por título e incluso perdona pequeños errores de escritura. El selector de idioma de la cabecera traduce el sitio, y el botón del modo niños mantiene a los más pequeños en el área de Kids, más sencilla.",
+  "about_personal_title": "Hazlo tuyo",
+  "about_personal_body": "Toca el corazón de cualquier vídeo para guardarlo en <a href=\"/favourites/\">Favoritos</a>. Los favoritos, las <a href=\"/playlists/\">listas</a> y tu historial de reproducidos se guardan solo en tu dispositivo: no hay cuenta ni nube. Crea una lista para una fiesta de cumpleaños o para relajarte antes de dormir y reprodúcela seguida.",
+  "about_family_title": "Una sesión de baile en familia, sin el caos",
+  "about_family_body": "Despeja un poco de espacio y aparta lo que pueda romperse. Mantén el volumen cómodo: lo bastante alto para oír el ritmo, pero no tanto como para molestar a oídos pequeños. Descansa cada pocas canciones, bebe un poco de agua y no te preocupes por hacer bien los pasos; moverse y reír juntos es lo importante. Para una opción más tranquila, el área de <a href=\"/kids/\">Beatavo Kids</a> tiene botones más grandes y un diseño más sencillo.",
+  "about_next_title": "Por dónde seguir",
+  "about_next_body": "Empieza por el espacio <a href=\"/kids/\">Kids</a>, tus bailes guardados en <a href=\"/favourites/\">Favoritos</a> o tus propias selecciones en <a href=\"/playlists/\">Listas</a>. Si quieres la historia completa, lee <a href=\"/about/\">Acerca de</a>, echa un vistazo a las <a href=\"/faq/\">Preguntas frecuentes</a> o lánzate directamente al <a href=\"/challenge/\">Reto de baile</a>."
 }
