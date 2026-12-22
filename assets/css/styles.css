@@ -853,6 +853,19 @@ main {
   }
 }
 
+/* Mobile fix: let the watch column shrink to the screen width instead of
+   growing to the full width of the horizontal "More like this" row. */
+.player-layout > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.related,
+.related__list {
+  max-width: 100%;
+  min-width: 0;
+}
+
 .player__stage {
   position: relative;
   aspect-ratio: 16 / 9;
