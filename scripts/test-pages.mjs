@@ -42,6 +42,8 @@ const INDEX_HTML = `<!doctype html>
 const KIDS_HTML = `<!doctype html>
 <html lang="en">
 <head><title>Beatavo Kids</title>
+<!-- build:kids-jsonld -->
+<!-- /kids-jsonld -->
 <link rel="stylesheet" href="../assets/css/styles.css"></head>
 <body><div class="video-grid video-grid--kids" id="kidsGrid">
 <!-- build:videos -->
@@ -174,6 +176,36 @@ test('VideoObject JSON-LD parses and invents no fields', async (t) => {
     assert.ok(allowed.has(key), `no invented field: ${key}`);
   }
   assert.ok(blocks.some((b) => b['@type'] === 'BreadcrumbList'), 'BreadcrumbList present');
+});
+
+test('video pages say a little about the video in visible text', async (t) => {
+  const root = await makeSite();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await buildSite(root, { log: () => {} });
+
+  const main = await readFile(join(root, 'v', 'vid-a', 'index.html'), 'utf8');
+  assert.match(main, /About this video:/);
+  assert.match(main, /Alpha Robot Boogie is a Main Beatavo dance cartoon published on 5 Jan 2026/);
+  assert.match(main, /hosted on YouTube/);
+
+  const kids = await readFile(join(root, 'v', 'kid-a', 'index.html'), 'utf8');
+  assert.match(kids, /Delta Baby Shark Wiggle is a Kids Beatavo dance cartoon published on 9 Jan 2026/);
+});
+
+test('the kids page carries a CollectionPage JSON-LD for kids videos only', async (t) => {
+  const root = await makeSite();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await buildSite(root, { log: () => {} });
+
+  const html = await readFile(join(root, 'kids', 'index.html'), 'utf8');
+  const collection = jsonLdBlocks(html).find((b) => b['@type'] === 'CollectionPage');
+  assert.ok(collection, 'CollectionPage present');
+  assert.equal(collection.url, `${BASE}/kids/`);
+  assert.equal(collection.mainEntity['@type'], 'ItemList');
+  const ids = collection.mainEntity.itemListElement.map((item) =>
+    item.url.slice(`${BASE}/v/`.length).replace(/\/$/, '')
+  );
+  assert.deepEqual(ids.sort(), [...KIDS_IDS].sort());
 });
 
 test('a kids video stays inside the kids area', async (t) => {

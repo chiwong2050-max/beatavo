@@ -235,6 +235,21 @@ function videoDescription(video) {
   return pageMeta(video).description;
 }
 
+/**
+ * A short, family-safe paragraph about one video, from its own fields only:
+ * title, section, publish date and the fact that YouTube hosts the video.
+ */
+function aboutVideoText(video) {
+  const which = video.section === 'kids' ? 'Kids' : 'Main';
+  const date = formatDate(video.published);
+  const published = date ? ` published on ${date}` : '';
+  return (
+    `${video.title} is a ${which} Beatavo dance cartoon${published} and is hosted on YouTube. ` +
+    'Press Play to watch and dance along, save it to Favourites, or use Play all from here to keep dancing. ' +
+    'More dance cartoons are listed under More like this.'
+  );
+}
+
 /* ------------------------------------------------------------------- routes */
 
 /** Relative path back to the site root for a page at the given depth. */
@@ -485,6 +500,10 @@ ${kidsNotice}      <div class="player__stage video-page__stage">
         <span data-i18n="meta_hosted">Hosted on YouTube</span>
       </p>
 
+      <p class="video-page__about">
+        <strong>About this video:</strong> ${esc(aboutVideoText(video))}
+      </p>
+
 ${tagChips(prefix, video)}
 
       <div class="hero__actions video-page__actions">
@@ -636,16 +655,47 @@ function staticCard(video, { kids = false, href }) {
       </article>`;
 }
 
-/** Replace only the text between the build:videos markers. */
-function injectHomeList(html, list) {
-  const open = '<!-- build:videos -->';
-  const close = '<!-- /build:videos -->';
+/** Replace only the content between two markers, keeping the markers. */
+function injectBlock(html, open, close, body) {
   const start = html.indexOf(open);
   const end = html.indexOf(close);
   if (start === -1 || end === -1 || end < start) return { html, changed: false };
-  const body = list.length ? `\n${list.join('\n')}\n` : '\n';
-  const next = `${html.slice(0, start)}${open}${body}${close}${html.slice(end + close.length)}`;
+  const next = `${html.slice(0, start + open.length)}${body}${html.slice(end)}`;
   return { html: next, changed: next !== html };
+}
+
+/** Replace only the text between the build:videos markers. */
+function injectHomeList(html, list) {
+  const body = list.length ? `\n${list.join('\n')}\n` : '\n';
+  return injectBlock(html, '<!-- build:videos -->', '<!-- /build:videos -->', body);
+}
+
+/**
+ * CollectionPage + ItemList for the Kids page, built from the kids videos
+ * only. The page lists them at runtime, so the list stays in step with data.
+ */
+function kidsCollectionJsonLd(videos) {
+  const kidsVideos = videos.filter((v) => v.section === 'kids');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Beatavo Kids',
+    url: `${BASE_URL}/kids/`,
+    description:
+      'Beatavo Kids is a simple, family-safe space for little ones to dance along with fun cartoon music videos. Big buttons, no clutter.',
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: 'Beatavo', url: `${BASE_URL}/` },
+    mainEntity: {
+      '@type': 'ItemList',
+      name: 'Kids dance videos',
+      itemListElement: kidsVideos.map((v, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: v.title,
+        url: `${BASE_URL}/v/${encodeURIComponent(v.id)}/`,
+      })),
+    },
+  };
 }
 
 /* ------------------------------------------------------- cache-safe assets */
@@ -944,6 +994,15 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
       await writeFile(target.file, result.html, 'utf8');
       injected += 1;
     }
+  }
+
+  // Kids page: keep its CollectionPage JSON-LD in step with the kids videos.
+  const kidsFile = join(root, 'kids', 'index.html');
+  if (existsSync(kidsFile)) {
+    const html = await readFile(kidsFile, 'utf8');
+    const block = `\n  ${jsonLdTag(kidsCollectionJsonLd(videos))}\n  `;
+    const result = injectBlock(html, '<!-- build:kids-jsonld -->', '<!-- /kids-jsonld -->', block);
+    if (result.changed) await writeFile(kidsFile, result.html, 'utf8');
   }
 
   // Cache-safe asset links on every HTML page (generated and existing).
