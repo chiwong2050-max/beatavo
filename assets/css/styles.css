@@ -292,6 +292,12 @@ a {
   display: block;
 }
 
+/* Decorative brand mark drawn from the favicon, so it is not an <img>
+   in the document (keeps the page's first image the real content one). */
+.brand__mark--icon {
+  background: url("../icons/favicon.svg") center / contain no-repeat;
+}
+
 .brand__accent {
   background: var(--grad-brand);
   -webkit-background-clip: text;

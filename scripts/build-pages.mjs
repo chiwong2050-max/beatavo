@@ -294,7 +294,7 @@ function headerHtml(prefix, { kids = false } = {}) {
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="${prefix}">
-        <img class="brand__mark" src="${prefix}assets/icons/favicon.svg" alt="" aria-hidden="true" width="32" height="32">
+        <span class="brand__mark brand__mark--icon" aria-hidden="true"></span>
         Beatavo
       </a>
       <nav class="header-nav" aria-label="Primary">
@@ -349,6 +349,7 @@ function shell({
   description,
   canonical,
   image,
+  imageAlt = 'Beatavo logo on a purple and pink gradient',
   ogType = 'website',
   bodyAttrs = '',
   jsonLd = [],
@@ -383,6 +384,7 @@ ${robots ? `  <meta name="robots" content="${robots}">\n` : ''}  <link rel="mani
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:image" content="${esc(image)}">
+  <meta property="og:image:alt" content="${esc(imageAlt)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${pageTitleAttr}">
   <meta name="twitter:description" content="${esc(description)}">
@@ -486,7 +488,7 @@ ${breadcrumb(prefix, video, video.title)}
 ${kidsNotice}      <div class="player__stage video-page__stage">
         <button class="player__facade" id="videoFacade" type="button"
                 aria-label="${esc(`Play ${video.title}`)}" data-video-id="${esc(video.id)}">
-          <img src="${thumbUrl(video.id)}" alt="${esc(video.title)}" width="480" height="360" fetchpriority="high" decoding="async">
+          <img src="${thumbUrl(video.id)}" alt="${esc(video.title)}" width="480" height="360" loading="eager" fetchpriority="high" decoding="async">
           <span class="player__facade-play"><span>${PLAY_SVG} <span data-i18n="facade_play">Play</span></span></span>
         </button>
       </div>
@@ -557,6 +559,7 @@ ${relatedList(prefix, video, videos)}    </div>
     description,
     canonical,
     image,
+    imageAlt: `${video.title} video thumbnail`,
     ogType: 'video.other',
     bodyAttrs: ` data-page="video" data-video-id="${esc(video.id)}" data-kids="${kids ? '1' : '0'}" data-prefix="${prefix}"`,
     jsonLd: [videoObject, crumb],
@@ -636,6 +639,9 @@ ${cards}
     description,
     canonical,
     image,
+    imageAlt: page.videos[0]
+      ? `${page.videos[0].title} video thumbnail`
+      : 'Beatavo logo on a purple and pink gradient',
     robots: page.indexable ? '' : 'noindex,follow',
     bodyAttrs: ` data-page="tag" data-kids="${kids ? '1' : '0'}" data-prefix="${prefix}"`,
     jsonLd: [itemList],
