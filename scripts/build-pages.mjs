@@ -23,8 +23,15 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { join, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import {
+  loadCachedSisters,
+  sisterStripWithMarkers,
+  injectSisters,
+  isSisterTarget,
+} from './build-sisters.mjs';
 
 /* Production origin. Override with SITE_URL when deploying elsewhere. */
 const BASE_URL = (process.env.SITE_URL || 'https://beatavo.com').replace(/\/+$/, '');
@@ -316,7 +323,7 @@ function headerHtml(prefix, { kids = false } = {}) {
   </header>`;
 }
 
-function footerHtml(prefix, { kids = false } = {}) {
+function footerHtml(prefix, { kids = false, sisters = [] } = {}) {
   const coffee = kids
     ? ''
     : `
@@ -324,8 +331,10 @@ function footerHtml(prefix, { kids = false } = {}) {
            target="_blank" rel="noopener noreferrer">
           <span data-i18n="footer_coffee">Buy me a coffee</span>
         </a>`;
+  // The kids area keeps external links to a minimum, so no sister strip there.
+  const strip = kids ? '' : sisterStripWithMarkers(sisters);
   return `
-  <footer class="site-footer">
+${strip ? `${strip}\n\n` : ''}  <footer class="site-footer">
     <div class="container site-footer__inner">
       <p class="site-footer__tagline" data-i18n="footer_tagline">Videos are hosted on YouTube.</p>
       <a class="site-footer__risk" href="${prefix}terms/" data-i18n="footer_risk">Use at your own risk — see the Terms.</a>
@@ -357,6 +366,7 @@ function shell({
   cssHref,
   jsHref,
   main,
+  sisters = [],
 }) {
   const pageTitleAttr = esc(title);
   return `<!doctype html>
@@ -398,7 +408,7 @@ ${headerHtml(prefix, { kids })}
 
 ${main}
 
-${footerHtml(prefix, { kids })}
+${footerHtml(prefix, { kids, sisters })}
 
   <script type="module" src="${jsHref}"></script>
 </body>
@@ -460,7 +470,7 @@ ${rows}
     </section>`;
 }
 
-function renderVideoPage(video, videos, tags, { cssHref, jsHref, usedTitles = new Set() }) {
+function renderVideoPage(video, videos, tags, { cssHref, jsHref, usedTitles = new Set(), sisters = [] }) {
   const kids = video.section === 'kids';
   const prefix = relPrefix(2);
   const canonical = `${BASE_URL}/v/${encodeURIComponent(video.id)}/`;
@@ -566,10 +576,11 @@ ${relatedList(prefix, video, videos)}    </div>
     cssHref,
     jsHref,
     main,
+    sisters,
   });
 }
 
-function renderTagPage(page, { cssHref, jsHref, usedTitles = new Set() }) {
+function renderTagPage(page, { cssHref, jsHref, usedTitles = new Set(), sisters = [] }) {
   const kids = page.section === 'kids';
   const prefix = relPrefix(page.depth);
   const label = formatTag(page.tag);
@@ -648,6 +659,7 @@ ${cards}
     cssHref,
     jsHref,
     main,
+    sisters,
   });
 }
 
@@ -945,6 +957,9 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
 
   const tags = allTags(videos);
   const tagPages = tagPagesFor(videos);
+  // Sister-app strip: cached copy only (scripts/build-sisters.mjs refreshes
+  // it from the feed). No cache means no strip — never an empty box.
+  const sisters = loadCachedSisters(root);
   // Every generated page registers its <title> here so none can repeat.
   const usedTitles = new Set();
 
@@ -956,6 +971,7 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
       cssHref: assetHref('../'.repeat(2), 'assets/css/styles.css', version('assets/css/styles.css')),
       jsHref: assetHref('../'.repeat(2), 'assets/js/video-page.js', version('assets/js/video-page.js')),
       usedTitles,
+      sisters,
     });
     await writeFile(join(dir, 'index.html'), html, 'utf8');
     videoPages += 1;
@@ -970,6 +986,7 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
       cssHref: assetHref(prefix, 'assets/css/styles.css', version('assets/css/styles.css')),
       jsHref: assetHref(prefix, 'assets/js/video-page.js', version('assets/js/video-page.js')),
       usedTitles,
+      sisters,
     });
     await writeFile(join(dir, 'index.html'), html, 'utf8');
     tagCount += 1;
@@ -1015,6 +1032,19 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
     if (result.changed) await writeFile(kidsFile, result.html, 'utf8');
   }
 
+  // Sister-app strip on the existing static pages (generated pages already
+  // carry it from footerHtml above). Refreshed from the cached copy.
+  let sisterPages = 0;
+  for (const file of await walkHtml(root)) {
+    if (!isSisterTarget(relative(root, file))) continue;
+    const html = await readFile(file, 'utf8');
+    const next = injectSisters(html, sisters);
+    if (next !== html) {
+      await writeFile(file, next, 'utf8');
+      sisterPages += 1;
+    }
+  }
+
   // Cache-safe asset links on every HTML page (generated and existing).
   let versioned = 0;
   for (const file of await walkHtml(root)) {
@@ -1033,6 +1063,7 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
 
   log(
     `Built ${videoPages} video pages, ${tagCount} tag pages, injected ${injected} list(s), ` +
+      `sister strip on ${sisterPages} page(s), ` +
       `versioned ${versioned} page(s), +${addedSitemap} sitemap URL(s)` +
       `${llmsUpdated ? ', llms.txt updated' : ''}${swUpdated ? ', sw.js updated' : ''}.`
   );
@@ -1043,6 +1074,8 @@ export async function buildSite(siteDir, { log = () => {}, now = new Date() } = 
     videoPages,
     tagPages: tagCount,
     homeInjected: injected,
+    sisterPages,
+    sisters: sisters.length,
     versionedPages: versioned,
     sitemapAdded: addedSitemap,
     now,

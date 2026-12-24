@@ -1,0 +1,25 @@
+{
+  "host": "beatavo.com",
+  "sisters": [
+    {
+      "d": "lootvio.com",
+      "n": "Lootvio",
+      "p": "Videos from small creators, plus free channel listings."
+    },
+    {
+      "d": "linguaaudio.com",
+      "n": "Lingua Audio",
+      "p": "Free radio, public-domain stories and podcasts in many languages."
+    },
+    {
+      "d": "funfacts.zone",
+      "n": "FunFacts",
+      "p": "Daily trivia, fun facts, jokes and brain teasers."
+    },
+    {
+      "d": "aussietv.app",
+      "n": "AussieTV",
+      "p": "Free guide to official TV and radio streams worldwide."
+    }
+  ]
+}

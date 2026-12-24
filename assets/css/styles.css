@@ -1211,6 +1211,70 @@ main {
   color: var(--color-text);
 }
 
+/* Sister-app strip (built by scripts/build-sisters.mjs) just above the footer */
+.sister-apps {
+  padding-block-start: var(--space-5);
+}
+
+.sister-apps__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.sister-apps__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.sister-apps__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+.sister-apps__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--tap);
+  max-width: 16rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.sister-apps__link:hover {
+  color: var(--color-brand-strong);
+  border-color: var(--color-brand);
+}
+
+.sister-apps__link:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.sister-apps__name {
+  font-weight: 700;
+}
+
+.sister-apps__desc {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
 /* --------------------------------------------------------------------------
    Kids page — bigger buttons, roomier cards, always-visible play affordance
    -------------------------------------------------------------------------- */
