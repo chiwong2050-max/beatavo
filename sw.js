@@ -9,7 +9,7 @@
 const VERSION = 'v12';
 /* Bumped by scripts/build-pages.mjs whenever the shell files change, so a
    deploy installs a fresh worker and returning visitors get the new code. */
-const SHELL_HASH = 'dev';
+const SHELL_HASH = 'aeec05ea';
 const SHELL_CACHE = `beatavo-shell-${VERSION}-${SHELL_HASH}`;
 
 const APP_SHELL = [

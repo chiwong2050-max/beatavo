@@ -342,6 +342,7 @@ ${strip ? `${strip}\n\n` : ''}  <footer class="site-footer">
         <a class="footer-link" href="${prefix}about/" data-i18n="footer_about">About</a>
         <a class="footer-link" href="${prefix}privacy/" data-i18n="footer_privacy">Privacy</a>
         <a class="footer-link" href="${prefix}terms/" data-i18n="footer_terms">Terms</a>
+        <a class="footer-link" href="${prefix}contact">Contact</a>
       </nav>
     </div>
   </footer>`;
@@ -788,6 +789,7 @@ const STATIC_ENTRIES = [
   { loc: '/faq/', changefreq: 'monthly', priority: '0.5' },
   { loc: '/terms/', changefreq: 'yearly', priority: '0.3' },
   { loc: '/privacy/', changefreq: 'yearly', priority: '0.3' },
+  { loc: '/contact/', changefreq: 'yearly', priority: '0.3' },
   { loc: '/llms.txt', changefreq: 'monthly', priority: '0.2' },
 ];
 
