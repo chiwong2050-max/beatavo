@@ -1745,6 +1745,63 @@ body.modal-open {
   gap: var(--space-3);
 }
 
+.contact__form {
+  max-width: 600px;
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.contact__form .contact__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.contact__form .contact__label {
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.contact__form .contact__input {
+  display: inline-block;
+  width: 100%;
+  padding: var(--space-2);
+  padding-left: calc(var(--space-2) + 1px);
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.contact__form .contact__input:focus {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.contact__form .contact__input:required {
+  border-color: var(--color-brand-2);
+}
+
+.contact__form .contact__input:required:invalid {
+  background-image: linear-gradient(var(--color-background), var(--color-background));
+}
+
+.contact__form .contact__submit {
+  margin-top: var(--space-3);
+  align-self: flex-start;
+}
+
+.contact__note {
+  margin-top: var(--space-3);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
 .report__intro,
 .report__hint {
   margin: 0;
