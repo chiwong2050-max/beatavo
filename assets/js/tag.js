@@ -44,8 +44,10 @@ function setMeta(attr, key, content) {
   el.setAttribute('content', content);
 }
 
+/** Clean, self-canonical URL path for this category page (matches the
+ *  server-rendered /tag/<tag>/ page instead of keeping filter query params). */
 function canonicalUrl() {
-  return `${location.origin}${location.pathname}?t=${encodeURIComponent(tag)}`;
+  return `https://beatavo.com/tag/${encodeURIComponent(tag)}/`;
 }
 
 /** Point the page title, description and social tags at this category. */

@@ -104,7 +104,7 @@ function setMeta(attr, key, content) {
 const SITE_ORIGIN = 'https://beatavo.com';
 
 function canonicalUrl(id) {
-  return `${SITE_ORIGIN}/watch/?v=${encodeURIComponent(id)}`;
+  return `${SITE_ORIGIN}/v/${encodeURIComponent(id)}/`;
 }
 
 /** Respect the user's motion preference for programmatic scrolling. */

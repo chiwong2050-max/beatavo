@@ -39,6 +39,10 @@ const BASE_URL = (process.env.SITE_URL || 'https://beatavo.com').replace(/\/+$/,
 /* A tag only gets its own page once it has this many videos (mirrors data.js). */
 const MIN_TAG_VIDEOS = 3;
 
+/* Placeholder / sample entries are never published to search engines. */
+const PLACEHOLDER_ID = /^sample/i;
+const PLACEHOLDER_TITLE = /\[sample/i;
+
 /* Keep <title> short and stable: "{title} | Beatavo", under 62 characters. */
 const TITLE_SUFFIX = ' | Beatavo';
 const MAX_TITLE = 60;
@@ -813,19 +817,46 @@ function normaliseUrlBlock(block) {
   });
 }
 
+/** Sitemap URLs must be clean https://beatavo.com paths, never query duplicates. */
+function cleanSitemapLoc(loc) {
+  if (!loc || loc.includes('?') || loc.includes('#')) return false;
+  return loc === BASE_URL || loc.startsWith(`${BASE_URL}/`);
+}
+
 async function buildSitemap(siteDir, videos, tagPages, noindex = new Set()) {
   const file = join(siteDir, 'sitemap.xml');
   const pathOf = (loc) => (loc.startsWith(BASE_URL) ? loc.slice(BASE_URL.length) || '/' : loc);
+  const hasRealVideo = (v) => !PLACEHOLDER_ID.test(v.id) && !PLACEHOLDER_TITLE.test(v.title);
+  const validVideoPaths = new Set(
+    videos.filter(hasRealVideo).map((v) => `/v/${encodeURIComponent(v.id)}/`)
+  );
+  const validTagPaths = new Set(
+    tagPages
+      .filter((page) => page.indexable && page.videos.some(hasRealVideo))
+      .map((page) => page.urlPath)
+  );
+  const existsForCrawler = (loc) => {
+    if (!cleanSitemapLoc(loc)) return false;
+    const path = pathOf(loc);
+    if (noindex.has(path)) return false;
+    // Generated pages only exist while the current catalogue still produces
+    // them: drop stale entries for removed/placeholder videos and missing or
+    // too-small tag pages instead of leaving 404s in the sitemap.
+    if (path.startsWith('/v/')) return validVideoPaths.has(path);
+    if (/^\/(?:kids\/)?tag\/.+\/$/.test(path)) return validTagPaths.has(path);
+    return true;
+  };
   let blocks = [];
   if (existsSync(file)) {
     const existing = await readFile(file, 'utf8');
     blocks = [...existing.matchAll(/<url>[\s\S]*?<\/url>/g)]
       .map((m) => normaliseUrlBlock(m[0]))
-      // A page that is noindex must never sit in the sitemap, so drop any
-      // existing entry whose page carries a noindex robots meta.
+      // Drop stale entries whose page no longer exists (or is noindex), plus
+      // duplicate/non-canonical query URLs. A sitemap must only list live,
+      // indexable, clean canonical pages.
       .filter((block) => {
         const loc = (block.match(/<loc>([^<]*)<\/loc>/) || [])[1] || '';
-        return !noindex.has(pathOf(loc));
+        return existsForCrawler(loc);
       });
   } else {
     blocks = STATIC_ENTRIES.filter((e) => !noindex.has(e.loc)).map((e) =>
@@ -838,7 +869,14 @@ async function buildSitemap(siteDir, videos, tagPages, noindex = new Set()) {
   );
 
   const additions = [];
+  for (const entry of STATIC_ENTRIES) {
+    const loc = `${BASE_URL}${entry.loc}`;
+    if (known.has(loc) || noindex.has(entry.loc) || !existsForCrawler(loc)) continue;
+    known.add(loc);
+    additions.push(urlEntry({ ...entry, loc }));
+  }
   for (const v of videos) {
+    if (PLACEHOLDER_ID.test(v.id) || PLACEHOLDER_TITLE.test(v.title)) continue;
     const loc = `${BASE_URL}/v/${encodeURIComponent(v.id)}/`;
     if (known.has(loc)) continue;
     known.add(loc);
@@ -846,6 +884,10 @@ async function buildSitemap(siteDir, videos, tagPages, noindex = new Set()) {
   }
   for (const page of tagPages) {
     if (!page.indexable) continue; // noindex pages never enter the sitemap
+    const hasRealVideo = page.videos.some(
+      (v) => !PLACEHOLDER_ID.test(v.id) && !PLACEHOLDER_TITLE.test(v.title)
+    );
+    if (!hasRealVideo) continue;
     const loc = `${BASE_URL}${page.urlPath}`;
     if (known.has(loc)) continue;
     known.add(loc);

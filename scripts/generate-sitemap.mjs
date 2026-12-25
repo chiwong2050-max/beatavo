@@ -55,10 +55,10 @@ function normalise(list) {
   );
 }
 
-/** Tags with at least `MIN_TAG_VIDEOS` videos — same rule as the front-end. */
-function collectTags(list) {
+/** Tags in one section with at least `MIN_TAG_VIDEOS` videos — same rule as the front-end. */
+function collectTags(list, section) {
   const counts = new Map();
-  for (const v of list) {
+  for (const v of list.filter((item) => item.section === section)) {
     const tags = Array.isArray(v.tags) ? v.tags : [];
     const unique = new Set(
       tags
@@ -95,25 +95,31 @@ async function main() {
 
   for (const v of videos) {
     entries.push({
-      loc: `${BASE_URL}/watch/?v=${encodeURIComponent(v.id)}`,
+      loc: `${BASE_URL}/v/${encodeURIComponent(v.id)}/`,
       lastmod: (v.published || '').slice(0, 10) || today,
       priority: '0.6',
     });
   }
 
-  for (const { tag } of collectTags(videos)) {
-    entries.push({
-      loc: `${BASE_URL}/tag/?t=${encodeURIComponent(tag)}`,
-      changefreq: 'weekly',
-      priority: '0.5',
-      lastmod: today,
-    });
+  for (const section of ['main', 'kids']) {
+    for (const { tag } of collectTags(videos, section)) {
+      entries.push({
+        loc:
+          section === 'kids'
+            ? `${BASE_URL}/kids/tag/${encodeURIComponent(tag)}/`
+            : `${BASE_URL}/tag/${encodeURIComponent(tag)}/`,
+        changefreq: 'weekly',
+        priority: '0.5',
+        lastmod: today,
+      });
+    }
   }
 
   entries.push({ loc: `${BASE_URL}/about/`, changefreq: 'yearly', priority: '0.4', lastmod: today });
   entries.push({ loc: `${BASE_URL}/faq/`, changefreq: 'monthly', priority: '0.5', lastmod: today });
   entries.push({ loc: `${BASE_URL}/terms/`, changefreq: 'yearly', priority: '0.3', lastmod: today });
   entries.push({ loc: `${BASE_URL}/privacy/`, changefreq: 'yearly', priority: '0.3', lastmod: today });
+  entries.push({ loc: `${BASE_URL}/contact/`, changefreq: 'yearly', priority: '0.3', lastmod: today });
   entries.push({ loc: `${BASE_URL}/llms.txt`, changefreq: 'monthly', priority: '0.2', lastmod: today });
 
   // A noindex page must never sit in the sitemap (it tells crawlers to ignore
